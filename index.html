@@ -1,34 +1,248 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Christmas Magic Test</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Magic of Curiosity</title>
 <style>
-body {
-  background: #073b32;
-  color: white;
-  text-align: center;
-  font-family: Arial;
-  padding: 40px 10px;
-}
-button {
-  background: gold;
-  padding: 20px;
-  border: none;
-  border-radius: 12px;
-  font-size: 18px;
-}
+*{box-sizing:border-box}
+body{margin:0;background:#092c29;color:white;
+font-family:Arial,sans-serif;text-align:center}
+#camera{position:fixed;inset:0;width:100%;height:100%;
+object-fit:cover;background:#092c29;z-index:-2}
+#effects{position:fixed;inset:0;width:100%;height:100%;
+pointer-events:none;z-index:-1}
+main{min-height:100dvh;display:flex;flex-direction:column;
+justify-content:space-between;padding:35px 15px}
+h1{font-family:Georgia,serif;color:#ffe2a0;
+font-size:clamp(30px,8vw,45px);margin:12px 0}
+.subtitle{letter-spacing:2px;font-size:12px}
+.panel{background:#082b30dd;border:1px solid #e5c887;
+border-radius:20px;padding:18px;max-width:500px;
+width:100%;margin:0 auto}
+button{background:#f4d477;color:#17352f;border:0;
+border-radius:12px;padding:13px;font-size:15px;
+font-weight:bold;margin:5px;cursor:pointer}
+button:focus-visible{outline:3px solid white}
+.gifts{display:grid;grid-template-columns:repeat(3,1fr);
+gap:5px}
+.gifts button{font-size:13px;padding:12px 4px}
+.gifts span{display:block;font-size:25px}
+#game{display:none}
+#finale{display:none;background:#ffb6dc}
+#status{font-size:13px;text-shadow:0 1px 5px black}
 </style>
 </head>
 <body>
 
-<h1>🎄 THE MAGIC OF CURIOSITY 🎄</h1>
+<video id="camera" autoplay muted playsinline></video>
+<canvas id="effects"></canvas>
 
-<p>Are you curious enough?</p>
+<main>
+<header>
+<div class="subtitle">THREE WORLDS · ONE MAGICAL CHRISTMAS</div>
+<h1>The Magic of Curiosity</h1>
+<div class="subtitle">WONDER BEGINS WITH A QUESTION</div>
+</header>
 
-<button onclick="alert('Christmas Magic Works! ✨')">
-UNLOCK THE MAGIC
+<p id="status">What secrets does this tree hold?</p>
+
+<section class="panel" id="welcome">
+<h2>Are You Curious Enough?</h2>
+<button id="start">✨ UNLOCK THE MAGIC ✨</button>
+<p>Allow camera access when prompted.</p>
+</section>
+
+<section class="panel" id="game">
+<h3 id="message">Discover the three magical gifts!</h3>
+<div class="gifts">
+<button onclick="discover('gold')">
+<span>🎁</span>Enchanted</button>
+<button onclick="discover('snow')">
+<span>🎁</span>Winter</button>
+<button onclick="discover('rainbow')">
+<span>🎁</span>Rainbow</button>
+</div>
+<button id="finale" onclick="grandFinale()">
+🌟 ARE YOU CURIOUS ENOUGH? 🌟
 </button>
+<br>
+<button id="soundButton" onclick="toggleSound()">
+🔊 Sound On
+</button>
+<p style="font-size:12px">
+Explore all three gifts to unlock the finale.
+</p>
+</section>
+</main>
 
+<script>
+const video=document.getElementById("camera");
+const canvas=document.getElementById("effects");
+const ctx=canvas.getContext("2d");
+const statusText=document.getElementById("status");
+const message=document.getElementById("message");
+
+let mode="none";
+let discovered=new Set();
+let particles=[];
+let audio=null;
+let soundOn=true;
+let noteIndex=0;
+
+const notes=[392,494,587,494,440,523,659,523,
+392,494,587,784,659,587,523,494];
+
+function resize(){
+ canvas.width=window.innerWidth;
+ canvas.height=window.innerHeight;
+}
+window.addEventListener("resize",resize);
+resize();
+
+function playTone(frequency,duration=0.25){
+ if(!audio||!soundOn)return;
+ const oscillator=audio.createOscillator();
+ const gain=audio.createGain();
+ oscillator.type="sine";
+ oscillator.frequency.value=frequency;
+ gain.gain.setValueAtTime(0.035,audio.currentTime);
+ gain.gain.exponentialRampToValueAtTime(
+  0.001,audio.currentTime+duration);
+ oscillator.connect(gain);
+ gain.connect(audio.destination);
+ oscillator.start();
+ oscillator.stop(audio.currentTime+duration);
+}
+
+function chime(){
+ [523,659,784].forEach((n,i)=>{
+  setTimeout(()=>playTone(n,0.35),i*120);
+ });
+}
+
+function toggleSound(){
+ soundOn=!soundOn;
+ document.getElementById("soundButton").textContent=
+ soundOn?"🔊 Sound On":"🔇 Sound Off";
+ if(soundOn&&audio)audio.resume();
+}
+
+document.getElementById("start").onclick=async()=>{
+ document.getElementById("welcome").style.display="none";
+ document.getElementById("game").style.display="block";
+
+ try{
+  const AudioClass=window.AudioContext||
+                   window.webkitAudioContext;
+  if(AudioClass){
+   audio=new AudioClass();
+   await audio.resume();
+   setInterval(()=>{
+    if(soundOn&&!document.hidden){
+     playTone(notes[noteIndex++%notes.length],0.35);
+    }
+   },480);
+  }
+ }catch(error){
+  statusText.textContent="Audio unavailable.";
+ }
+
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({
+   video:{facingMode:{ideal:"environment"}},
+   audio:false
+  });
+  video.srcObject=stream;
+  await video.play();
+  statusText.textContent=
+   "Point your camera at the Christmas tree!";
+ }catch(error){
+  statusText.textContent=
+   "Camera unavailable. Check Safari camera permissions.";
+ }
+
+ mode="gold";
+ chime();
+};
+
+function discover(type){
+ mode=type;
+ discovered.add(type);
+ particles=[];
+ chime();
+
+ const messages={
+  gold:"✨ The Spark of Wonder!",
+  snow:"❄️ Welcome to Winter Wonderland!",
+  rainbow:"🌈 The Light of Discovery!"
+ };
+ message.textContent=messages[type];
+
+ if(discovered.size===3){
+  document.getElementById("finale").style.display=
+   "inline-block";
+ }
+}
+
+function grandFinale(){
+ mode="finale";
+ particles=[];
+ message.textContent=
+  "🌟 CURIOSITY IS WHERE THE MAGIC BEGINS! 🌟";
+ chime();
+}
+
+function createParticle(){
+ const snow=mode==="snow";
+ const palette=mode==="rainbow"||mode==="finale"
+ ?["#ff648a","#ffe66b","#6bf7ff","#b58aff"]
+ :mode==="snow"
+ ?["#ffffff","#bdefff"]
+ :["#ffe08a","#ffffff","#ffd25a"];
+
+ return{
+  x:Math.random()*canvas.width,
+  y:snow?-10:Math.random()*canvas.height,
+  radius:2+Math.random()*4,
+  speed:snow?1+Math.random()*2:-1-Math.random()*2,
+  color:palette[Math.floor(Math.random()*palette.length)],
+  life:150+Math.random()*100
+ };
+}
+
+function animate(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+
+ if(mode!=="none"){
+  const amount=mode==="finale"?7:3;
+
+  for(let i=0;i<amount;i++){
+   if(particles.length<180){
+    particles.push(createParticle());
+   }
+  }
+
+  particles.forEach(p=>{
+   p.y+=p.speed;
+   p.life--;
+
+   ctx.beginPath();
+   ctx.fillStyle=p.color;
+   ctx.shadowColor=p.color;
+   ctx.shadowBlur=15;
+   ctx.arc(p.x,p.y,p.radius,0,Math.PI*2);
+   ctx.fill();
+  });
+
+  particles=particles.filter(p=>
+   p.life>0&&p.y>-20&&p.y<canvas.height+20
+  );
+ }
+
+ requestAnimationFrame(animate);
+}
+animate();
+</script>
 </body>
 </html>
