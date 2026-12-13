@@ -1,116 +1,34 @@
 <!DOCTYPE html>
-
-
-
-
-The Magic of Curiosity
-
-
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Magic Test</title>
+<style>
 body {
-  margin: 0;
-  background: #071b22;
+  background: #073b32;
   color: white;
-  font-family: Arial, sans-serif;
   text-align: center;
+  font-family: Arial;
+  padding: 40px 10px;
 }
-
-h1 {
-  color: gold;
-  margin-top: 30px;
-}
-
 button {
-  padding: 15px;
-  margin: 8px;
+  background: gold;
+  padding: 20px;
   border: none;
   border-radius: 12px;
-  background: gold;
-  color: black;
-  font-weight: bold;
-  font-size: 16px;
+  font-size: 18px;
 }
+</style>
+</head>
+<body>
 
-#magic {
-  font-size: 50px;
-  margin: 50px 0;
-  min-height: 120px;
-}
+<h1>🎄 THE MAGIC OF CURIOSITY 🎄</h1>
 
-#finale {
-  display: none;
-  background: #ff69b4;
-}
+<p>Are you curious enough?</p>
 
+<button onclick="alert('Christmas Magic Works! ✨')">
+UNLOCK THE MAGIC
+</button>
 
-
-
-
-THE MAGIC OF CURIOSITY
-Wonder Begins With a Question
-
-🎄
-
-Discover the Three Magical Gifts
-
-🎁 Gift 1
-🎁 Gift 2
-🎁 Gift 3
-
-<ms-copilot-line-break>
-
-
-ARE YOU CURIOUS ENOUGH?
-
-
-Tap a gift to discover its magic!
-
-
-let discovered = new Set();
-
-function sound() {
-  const AudioContext =
-    window.AudioContext || window.webkitAudioContext;
-
-  const audio = new AudioContext();
-  const oscillator = audio.createOscillator();
-  const gain = audio.createGain();
-
-  oscillator.connect(gain);
-  gain.connect(audio.destination);
-
-  oscillator.frequency.value = 660;
-  gain.gain.value = 0.05;
-
-  oscillator.start();
-  oscillator.stop(audio.currentTime + 0.2);
-}
-
-function discover(type) {
-  discovered.add(type);
-  sound();
-
-  if (type === "gold") {
-    document.getElementById("magic").innerHTML =
-      "✨🌟🎄🌟✨";
-    document.getElementById("message").innerText =
-      "The Spark of Wonder!";
-  }
-
-  if (type === "snow") {
-    document.getElementById("magic").innerHTML =
-      "❄️❄️🎄❄️❄️";
-    document.getElementById("message").innerText =
-      "Welcome to Winter Wonderland!";
-  }
-
-  if (type === "rainbow") {
-    document.getElementById("magic").innerHTML =
-      "🌈✨🎄✨🌈";
-    document.getElementById("message").innerText =
-      "The Light of Discovery!";
-  }
-
-  if (discovered.size === 3) {
-    document.getElementById("finale").style.display =
-      "inline
-
+</body>
+</html>
