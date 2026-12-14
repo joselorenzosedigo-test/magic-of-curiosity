@@ -2,247 +2,596 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport"
+content="width=device-width,initial-scale=1,viewport-fit=cover">
+
 <title>The Magic of Curiosity</title>
+
+<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#092c29;color:white;
-font-family:Arial,sans-serif;text-align:center}
-#camera{position:fixed;inset:0;width:100%;height:100%;
-object-fit:cover;background:#092c29;z-index:-2}
-#effects{position:fixed;inset:0;width:100%;height:100%;
-pointer-events:none;z-index:-1}
-main{min-height:100dvh;display:flex;flex-direction:column;
-justify-content:space-between;padding:35px 15px}
-h1{font-family:Georgia,serif;color:#ffe2a0;
-font-size:clamp(30px,8vw,45px);margin:12px 0}
-.subtitle{letter-spacing:2px;font-size:12px}
-.panel{background:#082b30dd;border:1px solid #e5c887;
-border-radius:20px;padding:18px;max-width:500px;
-width:100%;margin:0 auto}
-button{background:#f4d477;color:#17352f;border:0;
-border-radius:12px;padding:13px;font-size:15px;
-font-weight:bold;margin:5px;cursor:pointer}
-button:focus-visible{outline:3px solid white}
-.gifts{display:grid;grid-template-columns:repeat(3,1fr);
-gap:5px}
-.gifts button{font-size:13px;padding:12px 4px}
-.gifts span{display:block;font-size:25px}
-#game{display:none}
-#finale{display:none;background:#ffb6dc}
-#status{font-size:13px;text-shadow:0 1px 5px black}
+
+html,body{
+margin:0;
+width:100%;
+height:100%;
+overflow:hidden;
+background:#061b20;
+font-family:Arial,sans-serif;
+color:white;
+}
+
+a-scene{
+position:fixed;
+inset:0;
+width:100%;
+height:100%;
+}
+
+#effects{
+position:fixed;
+inset:0;
+width:100%;
+height:100%;
+pointer-events:none;
+z-index:5;
+}
+
+#interface{
+position:fixed;
+inset:0;
+z-index:10;
+pointer-events:none;
+}
+
+#title{
+position:absolute;
+top:env(safe-area-inset-top,15px);
+left:0;
+width:100%;
+text-align:center;
+padding:15px;
+background:linear-gradient(#001b20aa,transparent);
+}
+
+#title h1{
+font-family:Georgia,serif;
+font-size:24px;
+color:#ffe5a0;
+margin:5px;
+}
+
+#title p{
+font-size:11px;
+letter-spacing:2px;
+margin:5px;
+}
+
+#status{
+position:absolute;
+top:28%;
+left:10%;
+width:80%;
+text-align:center;
+font-size:18px;
+text-shadow:0 2px 8px black;
+}
+
+#controls{
+position:absolute;
+bottom:calc(20px + env(safe-area-inset-bottom));
+left:5%;
+width:90%;
+text-align:center;
+display:none;
+pointer-events:auto;
+}
+
+button{
+border:1px solid #ffe5a0;
+border-radius:14px;
+padding:12px;
+margin:4px;
+background:#103c40dd;
+color:white;
+font-size:13px;
+font-weight:bold;
+}
+
+#start{
+background:#f6d778;
+color:#123332;
+font-size:17px;
+padding:16px;
+}
+
+#startBox{
+position:absolute;
+bottom:20%;
+width:100%;
+text-align:center;
+pointer-events:auto;
+}
+
+#message{
+font-size:16px;
+text-shadow:0 2px 8px black;
+margin-bottom:10px;
+}
+
+#finale{
+display:none;
+background:#f5b9dc;
+color:#193638;
+}
+
+#soundButton{
+background:#143d43dd;
+}
+
+#hideButton{
+background:#143d43dd;
+}
+
+#showButton{
+position:absolute;
+bottom:15px;
+right:15px;
+display:none;
+pointer-events:auto;
+}
+
 </style>
 </head>
+
 <body>
 
-<video id="camera" autoplay muted playsinline></video>
+<a-scene
+mindar-image="imageTargetSrc: ./curiosity-target.mind;
+autoStart: false;
+uiLoading: no;
+uiScanning: no;
+uiError: no;"
+embedded
+color-space="sRGB"
+renderer="colorManagement: true;"
+vr-mode-ui="enabled: false"
+device-orientation-permission-ui="enabled: false">
+
+<a-camera
+position="0 0 0"
+look-controls="enabled: false">
+</a-camera>
+
+<a-entity
+id="target"
+mindar-image-target="targetIndex: 0">
+</a-entity>
+
+</a-scene>
+
 <canvas id="effects"></canvas>
 
-<main>
-<header>
-<div class="subtitle">THREE WORLDS · ONE MAGICAL CHRISTMAS</div>
+<div id="interface">
+
+<div id="title">
+<p>THREE WORLDS · ONE MAGICAL CHRISTMAS</p>
 <h1>The Magic of Curiosity</h1>
-<div class="subtitle">WONDER BEGINS WITH A QUESTION</div>
-</header>
-
-<p id="status">What secrets does this tree hold?</p>
-
-<section class="panel" id="welcome">
-<h2>Are You Curious Enough?</h2>
-<button id="start">✨ UNLOCK THE MAGIC ✨</button>
-<p>Allow camera access when prompted.</p>
-</section>
-
-<section class="panel" id="game">
-<h3 id="message">Discover the three magical gifts!</h3>
-<div class="gifts">
-<button onclick="discover('gold')">
-<span>🎁</span>Enchanted</button>
-<button onclick="discover('snow')">
-<span>🎁</span>Winter</button>
-<button onclick="discover('rainbow')">
-<span>🎁</span>Rainbow</button>
+<p>WONDER BEGINS WITH A QUESTION</p>
 </div>
-<button id="finale" onclick="grandFinale()">
-🌟 ARE YOU CURIOUS ENOUGH? 🌟
+
+<div id="status">
+Can you find the Curiosity Key?
+</div>
+
+<div id="startBox">
+<button id="start">
+✨ BEGIN THE DISCOVERY ✨
 </button>
+</div>
+
+<div id="controls">
+
+<div id="message">
+Choose a magical gift!
+</div>
+
+<button onclick="discover('gold')">
+🎁 Enchanted
+</button>
+
+<button onclick="discover('snow')">
+❄️ Winter
+</button>
+
+<button onclick="discover('rainbow')">
+🌈 Rainbow
+</button>
+
 <br>
+
+<button id="finale" onclick="grandFinale()">
+🌟 DISCOVER THE FINAL SECRET
+</button>
+
+<br>
+
 <button id="soundButton" onclick="toggleSound()">
 🔊 Sound On
 </button>
-<p style="font-size:12px">
-Explore all three gifts to unlock the finale.
-</p>
-</section>
-</main>
+
+<button id="hideButton" onclick="hideControls()">
+Hide Controls
+</button>
+
+</div>
+
+<button id="showButton" onclick="showControls()">
+Show Controls
+</button>
+
+</div>
 
 <script>
-const video=document.getElementById("camera");
+
+const scene=document.querySelector("a-scene");
+const target=document.querySelector("#target");
+
 const canvas=document.getElementById("effects");
 const ctx=canvas.getContext("2d");
+
 const statusText=document.getElementById("status");
+const controls=document.getElementById("controls");
 const message=document.getElementById("message");
 
+let detected=false;
 let mode="none";
-let discovered=new Set();
 let particles=[];
+let discovered=new Set();
+
 let audio=null;
 let soundOn=true;
-let noteIndex=0;
-
-const notes=[392,494,587,494,440,523,659,523,
-392,494,587,784,659,587,523,494];
+let musicTimer=null;
 
 function resize(){
- canvas.width=window.innerWidth;
- canvas.height=window.innerHeight;
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
 }
+
 window.addEventListener("resize",resize);
 resize();
 
 function playTone(frequency,duration=0.25){
- if(!audio||!soundOn)return;
- const oscillator=audio.createOscillator();
- const gain=audio.createGain();
- oscillator.type="sine";
- oscillator.frequency.value=frequency;
- gain.gain.setValueAtTime(0.035,audio.currentTime);
- gain.gain.exponentialRampToValueAtTime(
-  0.001,audio.currentTime+duration);
- oscillator.connect(gain);
- gain.connect(audio.destination);
- oscillator.start();
- oscillator.stop(audio.currentTime+duration);
+
+if(!audio||!soundOn||!detected)return;
+
+const oscillator=audio.createOscillator();
+const gain=audio.createGain();
+
+oscillator.type="sine";
+oscillator.frequency.value=frequency;
+
+gain.gain.setValueAtTime(
+0.035,audio.currentTime
+);
+
+gain.gain.exponentialRampToValueAtTime(
+0.001,audio.currentTime+duration
+);
+
+oscillator.connect(gain);
+gain.connect(audio.destination);
+
+oscillator.start();
+oscillator.stop(audio.currentTime+duration);
 }
 
 function chime(){
- [523,659,784].forEach((n,i)=>{
-  setTimeout(()=>playTone(n,0.35),i*120);
- });
+
+[523,659,784].forEach((note,index)=>{
+setTimeout(()=>{
+playTone(note,0.35);
+},index*120);
+});
+
 }
 
 function toggleSound(){
- soundOn=!soundOn;
- document.getElementById("soundButton").textContent=
- soundOn?"🔊 Sound On":"🔇 Sound Off";
- if(soundOn&&audio)audio.resume();
+
+soundOn=!soundOn;
+
+document.getElementById("soundButton").textContent=
+soundOn?"🔊 Sound On":"🔇 Sound Off";
+
+if(soundOn&&audio){
+audio.resume();
+}
+
 }
 
 document.getElementById("start").onclick=async()=>{
- document.getElementById("welcome").style.display="none";
- document.getElementById("game").style.display="block";
 
- try{
-  const AudioClass=window.AudioContext||
-                   window.webkitAudioContext;
-  if(AudioClass){
-   audio=new AudioClass();
-   await audio.resume();
-   setInterval(()=>{
-    if(soundOn&&!document.hidden){
-     playTone(notes[noteIndex++%notes.length],0.35);
-    }
-   },480);
-  }
- }catch(error){
-  statusText.textContent="Audio unavailable.";
- }
+document.getElementById("startBox").style.display="none";
 
- try{
-  const stream=await navigator.mediaDevices.getUserMedia({
-   video:{facingMode:{ideal:"environment"}},
-   audio:false
-  });
-  video.srcObject=stream;
-  await video.play();
-  statusText.textContent=
-   "Point your camera at the Christmas tree!";
- }catch(error){
-  statusText.textContent=
-   "Camera unavailable. Check Safari camera permissions.";
- }
+statusText.textContent="Starting camera...";
 
- mode="gold";
- chime();
+try{
+
+const AudioClass=
+window.AudioContext||window.webkitAudioContext;
+
+if(AudioClass){
+
+audio=new AudioClass();
+await audio.resume();
+
+const notes=[
+392,494,587,494,
+440,523,659,523,
+392,494,587,784,
+659,587,523,494
+];
+
+let index=0;
+
+musicTimer=setInterval(()=>{
+
+if(detected&&soundOn&&!document.hidden){
+
+playTone(
+notes[index++%notes.length],
+0.35
+);
+
+}
+
+},480);
+
+}
+
+}catch(error){
+console.log("Audio unavailable",error);
+}
+
+try{
+
+await scene.systems["mindar-image-system"].start();
+
+statusText.textContent=
+"Find the yellow question mark!";
+
+}catch(error){
+
+statusText.textContent=
+"Camera could not start. Check Safari permissions.";
+
+console.error(error);
+
+}
+
 };
 
+target.addEventListener("targetFound",()=>{
+
+detected=true;
+
+statusText.textContent="✨ CURIOSITY UNLOCKED! ✨";
+
+controls.style.display="block";
+
+if(mode==="none"){
+mode="gold";
+}
+
+chime();
+
+setTimeout(()=>{
+if(detected){
+statusText.textContent="";
+}
+},2000);
+
+});
+
+target.addEventListener("targetLost",()=>{
+
+detected=false;
+
+statusText.textContent=
+"Find the Curiosity Key again!";
+
+controls.style.display="none";
+
+document.getElementById("showButton").style.display="none";
+
+particles=[];
+
+});
+
 function discover(type){
- mode=type;
- discovered.add(type);
- particles=[];
- chime();
 
- const messages={
-  gold:"✨ The Spark of Wonder!",
-  snow:"❄️ Welcome to Winter Wonderland!",
-  rainbow:"🌈 The Light of Discovery!"
- };
- message.textContent=messages[type];
+if(!detected)return;
 
- if(discovered.size===3){
-  document.getElementById("finale").style.display=
-   "inline-block";
- }
+mode=type;
+
+discovered.add(type);
+
+particles=[];
+
+chime();
+
+const messages={
+gold:"✨ The Spark of Wonder!",
+snow:"❄️ Winter Wonderland!",
+rainbow:"🌈 The Light of Discovery!"
+};
+
+message.textContent=messages[type];
+
+if(discovered.size===3){
+
+document.getElementById("finale").style.display=
+"inline-block";
+
+}
+
 }
 
 function grandFinale(){
- mode="finale";
- particles=[];
- message.textContent=
-  "🌟 CURIOSITY IS WHERE THE MAGIC BEGINS! 🌟";
- chime();
+
+if(!detected)return;
+
+mode="finale";
+
+particles=[];
+
+message.textContent=
+"🌟 CURIOSITY IS WHERE THE MAGIC BEGINS! 🌟";
+
+chime();
+
+setTimeout(()=>{
+if(detected){
+hideControls();
+}
+},3000);
+
+}
+
+function hideControls(){
+
+controls.style.display="none";
+
+if(detected){
+document.getElementById("showButton").style.display=
+"block";
+}
+
+}
+
+function showControls(){
+
+if(!detected)return;
+
+controls.style.display="block";
+
+document.getElementById("showButton").style.display=
+"none";
+
 }
 
 function createParticle(){
- const snow=mode==="snow";
- const palette=mode==="rainbow"||mode==="finale"
- ?["#ff648a","#ffe66b","#6bf7ff","#b58aff"]
- :mode==="snow"
- ?["#ffffff","#bdefff"]
- :["#ffe08a","#ffffff","#ffd25a"];
 
- return{
-  x:Math.random()*canvas.width,
-  y:snow?-10:Math.random()*canvas.height,
-  radius:2+Math.random()*4,
-  speed:snow?1+Math.random()*2:-1-Math.random()*2,
-  color:palette[Math.floor(Math.random()*palette.length)],
-  life:150+Math.random()*100
- };
+const snow=mode==="snow";
+
+let palette;
+
+if(mode==="rainbow"||mode==="finale"){
+
+palette=[
+"#ff648a",
+"#ffe66b",
+"#6bf7ff",
+"#b58aff"
+];
+
+}else if(mode==="snow"){
+
+palette=[
+"#ffffff",
+"#bdefff"
+];
+
+}else{
+
+palette=[
+"#ffe08a",
+"#ffffff",
+"#ffd25a"
+];
+
+}
+
+return{
+
+x:Math.random()*canvas.width,
+
+y:snow?-10:Math.random()*canvas.height,
+
+radius:2+Math.random()*4,
+
+speed:snow?
+1+Math.random()*2:
+-1-Math.random()*2,
+
+color:palette[
+Math.floor(Math.random()*palette.length)
+],
+
+life:150+Math.random()*100
+
+};
+
 }
 
 function animate(){
- ctx.clearRect(0,0,canvas.width,canvas.height);
 
- if(mode!=="none"){
-  const amount=mode==="finale"?7:3;
+ctx.clearRect(
+0,0,canvas.width,canvas.height
+);
 
-  for(let i=0;i<amount;i++){
-   if(particles.length<180){
-    particles.push(createParticle());
-   }
-  }
+if(detected&&mode!=="none"){
 
-  particles.forEach(p=>{
-   p.y+=p.speed;
-   p.life--;
+const amount=mode==="finale"?7:3;
 
-   ctx.beginPath();
-   ctx.fillStyle=p.color;
-   ctx.shadowColor=p.color;
-   ctx.shadowBlur=15;
-   ctx.arc(p.x,p.y,p.radius,0,Math.PI*2);
-   ctx.fill();
-  });
+for(let i=0;i<amount;i++){
 
-  particles=particles.filter(p=>
-   p.life>0&&p.y>-20&&p.y<canvas.height+20
-  );
- }
+if(particles.length<180){
 
- requestAnimationFrame(animate);
+particles.push(createParticle());
+
 }
+
+}
+
+particles.forEach(p=>{
+
+p.y+=p.speed;
+p.life--;
+
+ctx.beginPath();
+
+ctx.fillStyle=p.color;
+ctx.shadowColor=p.color;
+ctx.shadowBlur=15;
+
+ctx.arc(
+p.x,p.y,p.radius,
+0,Math.PI*2
+);
+
+ctx.fill();
+
+});
+
+particles=particles.filter(p=>
+p.life>0&&
+p.y>-20&&
+p.y<canvas.height+20
+);
+
+}
+
+requestAnimationFrame(animate);
+
+}
+
 animate();
+
 </script>
+
 </body>
 </html>
