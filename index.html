@@ -2,164 +2,163 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport"
-content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>The Magic of Curiosity</title>
 
 <style>
 *{box-sizing:border-box}
 
 body{
- margin:0;
- background:#071e20;
- color:white;
- font-family:Arial,sans-serif;
- text-align:center;
+margin:0;
+background:#071e20;
+color:white;
+font-family:Arial,sans-serif;
+text-align:center;
 }
 
 h1{
- color:#ffdf85;
- font-size:24px;
- margin:12px 0 5px;
+color:#ffdf85;
+font-size:24px;
+margin:12px 0 5px;
 }
 
 .subtitle{
- color:#d4e7e0;
- font-size:13px;
- margin-bottom:10px;
+color:#d4e7e0;
+font-size:13px;
+margin-bottom:10px;
 }
 
 #cameraArea{
- position:relative;
- width:98%;
- height:65dvh;
- min-height:300px;
- max-height:750px;
- margin:auto;
- overflow:hidden;
- background:#17383a;
- border:2px solid #638f82;
- border-radius:14px;
- touch-action:none;
+position:relative;
+width:98%;
+height:65dvh;
+min-height:300px;
+max-height:750px;
+margin:auto;
+overflow:hidden;
+background:#17383a;
+border:2px solid #638f82;
+border-radius:14px;
+touch-action:none;
 }
 
 #camera{
- position:absolute;
- inset:0;
- width:100%;
- height:100%;
- object-fit:cover;
- display:none;
+position:absolute;
+inset:0;
+width:100%;
+height:100%;
+object-fit:cover;
+display:none;
 }
 
 #effects{
- position:absolute;
- inset:0;
- width:100%;
- height:100%;
- pointer-events:none;
+position:absolute;
+inset:0;
+width:100%;
+height:100%;
+pointer-events:none;
 }
 
 #placeholder{
- position:absolute;
- inset:0;
- display:flex;
- align-items:center;
- justify-content:center;
- padding:20px;
- color:#d4e7e0;
+position:absolute;
+inset:0;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:20px;
+color:#d4e7e0;
 }
 
 #heightControl{
- position:absolute;
- right:5px;
- top:12%;
- height:65%;
- width:42px;
- display:none;
- flex-direction:column;
- align-items:center;
- justify-content:center;
- z-index:5;
- background:rgba(5,30,30,.55);
- border-radius:20px;
+position:absolute;
+right:5px;
+top:12%;
+height:65%;
+width:42px;
+display:none;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+z-index:5;
+background:rgba(5,30,30,.55);
+border-radius:20px;
 }
 
 #heightSlider{
- writing-mode:vertical-lr;
- direction:rtl;
- appearance:slider-vertical;
- width:28px;
- height:85%;
- accent-color:#ffdf85;
+writing-mode:vertical-lr;
+direction:rtl;
+appearance:slider-vertical;
+width:28px;
+height:85%;
+accent-color:#ffdf85;
 }
 
 #widthControl{
- position:absolute;
- bottom:5px;
- left:12%;
- width:76%;
- height:45px;
- display:none;
- align-items:center;
- justify-content:center;
- z-index:5;
- background:rgba(5,30,30,.55);
- border-radius:20px;
+position:absolute;
+bottom:5px;
+left:12%;
+width:76%;
+height:45px;
+display:none;
+align-items:center;
+justify-content:center;
+z-index:5;
+background:rgba(5,30,30,.55);
+border-radius:20px;
 }
 
 #widthSlider{
- width:90%;
- accent-color:#ffdf85;
+width:90%;
+accent-color:#ffdf85;
 }
 
 #status{
- padding:8px;
- min-height:28px;
- font-size:13px;
- color:#c7f5dc;
+padding:8px;
+min-height:28px;
+font-size:13px;
+color:#c7f5dc;
 }
 
 #controls{
- width:98%;
- margin:auto;
- padding:8px;
- background:#103438;
- border-radius:12px;
+width:98%;
+margin:auto;
+padding:8px;
+background:#103438;
+border-radius:12px;
 }
 
 button{
- background:#ffdf85;
- color:#17302a;
- border:none;
- border-radius:10px;
- padding:11px;
- margin:4px;
- font-size:13px;
- font-weight:bold;
- min-height:44px;
- cursor:pointer;
+background:#ffdf85;
+color:#17302a;
+border:none;
+border-radius:10px;
+padding:11px;
+margin:4px;
+font-size:13px;
+font-weight:bold;
+min-height:44px;
+cursor:pointer;
 }
 
 button:disabled{opacity:.5}
 
 .secondary{
- background:#24575a;
- color:white;
- border:1px solid #57938a;
+background:#24575a;
+color:white;
+border:1px solid #57938a;
 }
 
 .hidden{display:none!important}
 
 .note{
- color:#c5ded5;
- font-size:12px;
- line-height:1.5;
+color:#c5ded5;
+font-size:12px;
+line-height:1.5;
 }
 
 @media(max-width:450px){
- #cameraArea{height:60dvh}
- button{font-size:12px;padding:9px}
+#cameraArea{height:60dvh}
+button{font-size:12px;padding:9px}
 }
 </style>
 </head>
@@ -255,554 +254,624 @@ let animationStart=0;
 let soundEnabled=true;
 
 function status(message){
- $("status").textContent=message;
+$("status").textContent=message;
 }
 
 function resize(){
- const r=area.getBoundingClientRect();
- const d=Math.min(devicePixelRatio||1,2);
- canvas.width=Math.round(r.width*d);
- canvas.height=Math.round(r.height*d);
- ctx.setTransform(d,0,0,d,0,0);
+const r=area.getBoundingClientRect();
+const d=Math.min(devicePixelRatio||1,2);
+canvas.width=Math.round(r.width*d);
+canvas.height=Math.round(r.height*d);
+ctx.setTransform(d,0,0,d,0,0);
 }
 
 window.addEventListener("resize",resize);
 resize();
 
 function tree(){
- const W=area.clientWidth;
- const H=area.clientHeight;
- const w=W*Number(widthSlider.value)/100;
- const h=H*Number(heightSlider.value)/100;
- const x=W*treeX;
- const y=H*treeY;
+const W=area.clientWidth;
+const H=area.clientHeight;
+const w=W*Number(widthSlider.value)/100;
+const h=H*Number(heightSlider.value)/100;
+const x=W*treeX;
+const y=H*treeY;
 
- return {
-  x,y,w,h,
-  top:y-h/2,
-  bottom:y+h/2
- };
+return{x,y,w,h,top:y-h/2,bottom:y+h/2};
 }
 
 function treePath(t){
- ctx.beginPath();
- ctx.moveTo(t.x,t.top);
- ctx.lineTo(t.x+t.w/2,t.bottom);
- ctx.lineTo(t.x-t.w/2,t.bottom);
- ctx.closePath();
+ctx.beginPath();
+ctx.moveTo(t.x,t.top);
+ctx.lineTo(t.x+t.w/2,t.bottom);
+ctx.lineTo(t.x-t.w/2,t.bottom);
+ctx.closePath();
 }
 
 function outline(t){
- ctx.save();
- treePath(t);
- ctx.fillStyle="rgba(255,220,100,.07)";
- ctx.fill();
- ctx.strokeStyle="#ffdf85";
- ctx.lineWidth=3;
- ctx.setLineDash([12,7]);
- ctx.shadowColor="#ffdf85";
- ctx.shadowBlur=12;
- ctx.stroke();
- ctx.restore();
+ctx.save();
+treePath(t);
+ctx.fillStyle="rgba(255,220,100,.07)";
+ctx.fill();
+ctx.strokeStyle="#ffdf85";
+ctx.lineWidth=3;
+ctx.setLineDash([12,7]);
+ctx.shadowColor="#ffdf85";
+ctx.shadowBlur=12;
+ctx.stroke();
+ctx.restore();
 }
 
 function update(){
- const fit=mode==="adjust";
- const play=mode==="playing";
+const fit=mode==="adjust";
+const play=mode==="playing";
 
- startBtn.classList.toggle("hidden",mode!=="idle");
- magicBtn.classList.toggle("hidden",!fit);
- replayBtn.classList.toggle("hidden",!play);
- anotherBtn.classList.toggle("hidden",!play);
- soundBtn.classList.toggle("hidden",!play);
+startBtn.classList.toggle("hidden",mode!=="idle");
+magicBtn.classList.toggle("hidden",!fit);
+replayBtn.classList.toggle("hidden",!play);
+anotherBtn.classList.toggle("hidden",!play);
+soundBtn.classList.toggle("hidden",!play);
 
- $("heightControl").style.display=fit?"flex":"none";
- $("widthControl").style.display=fit?"flex":"none";
+$("heightControl").style.display=fit?"flex":"none";
+$("widthControl").style.display=fit?"flex":"none";
 }
 
 async function startCamera(){
- startBtn.disabled=true;
- status("Starting camera...");
+startBtn.disabled=true;
+status("Starting camera...");
 
- try{
-  if(!navigator.mediaDevices?.getUserMedia){
-   throw Error("Camera requires HTTPS.");
-  }
+try{
+if(!navigator.mediaDevices?.getUserMedia){
+throw Error("Camera requires HTTPS.");
+}
 
-  stream=await navigator.mediaDevices.getUserMedia({
-   audio:false,
-   video:{facingMode:{ideal:"environment"}}
-  });
+stream=await navigator.mediaDevices.getUserMedia({
+audio:false,
+video:{facingMode:{ideal:"environment"}}
+});
 
-  video.srcObject=stream;
-  await video.play();
+video.srcObject=stream;
+await video.play();
 
-  video.style.display="block";
-  $("placeholder").style.display="none";
+video.style.display="block";
+$("placeholder").style.display="none";
 
-  mode="adjust";
-  update();
-  status("Fit the outline around your tree.");
+mode="adjust";
+update();
+status("Fit the outline around your tree.");
 
- }catch(e){
-  if(stream){
-   stream.getTracks().forEach(t=>t.stop());
-   stream=null;
-  }
-  mode="idle";
-  update();
-  status("Camera error: "+e.message);
- }finally{
-  startBtn.disabled=false;
- }
+}catch(e){
+if(stream){
+stream.getTracks().forEach(t=>t.stop());
+stream=null;
+}
+mode="idle";
+update();
+status("Camera error: "+e.message);
+}finally{
+startBtn.disabled=false;
+}
 }
 
 startBtn.onclick=startCamera;
 
 function point(e){
- const r=area.getBoundingClientRect();
- return {x:e.clientX-r.left,y:e.clientY-r.top};
+const r=area.getBoundingClientRect();
+return{x:e.clientX-r.left,y:e.clientY-r.top};
 }
 
 area.addEventListener("pointerdown",e=>{
- if(mode!=="adjust")return;
- if(e.target.closest("input"))return;
+if(mode!=="adjust")return;
+if(e.target.closest("input"))return;
 
- dragging=true;
- pointerId=e.pointerId;
- area.setPointerCapture(pointerId);
+dragging=true;
+pointerId=e.pointerId;
+area.setPointerCapture(pointerId);
 
- const p=point(e);
- lastX=p.x;
- lastY=p.y;
+const p=point(e);
+lastX=p.x;
+lastY=p.y;
 });
 
 area.addEventListener("pointermove",e=>{
- if(!dragging||e.pointerId!==pointerId)return;
+if(!dragging||e.pointerId!==pointerId)return;
 
- const p=point(e);
+const p=point(e);
+treeX+=(p.x-lastX)/area.clientWidth;
+treeY+=(p.y-lastY)/area.clientHeight;
 
- treeX+=(p.x-lastX)/area.clientWidth;
- treeY+=(p.y-lastY)/area.clientHeight;
+treeX=Math.max(.1,Math.min(.9,treeX));
+treeY=Math.max(.1,Math.min(.9,treeY));
 
- treeX=Math.max(.1,Math.min(.9,treeX));
- treeY=Math.max(.1,Math.min(.9,treeY));
-
- lastX=p.x;
- lastY=p.y;
+lastX=p.x;
+lastY=p.y;
 });
 
 function endDrag(e){
- if(e.pointerId!==pointerId)return;
- dragging=false;
- pointerId=null;
+if(e.pointerId!==pointerId)return;
+dragging=false;
+pointerId=null;
 }
 
 area.addEventListener("pointerup",endDrag);
 area.addEventListener("pointercancel",endDrag);
 
 function random(n){
- const v=Math.sin(n*127.1+78.233)*43758.5453;
- return v-Math.floor(v);
+const v=Math.sin(n*127.1+78.233)*43758.5453;
+return v-Math.floor(v);
 }
 
 function bulb(x,y,r,color,glow=1){
- ctx.save();
- ctx.shadowColor=color;
- ctx.shadowBlur=r*4*glow;
- ctx.fillStyle=color;
- ctx.beginPath();
- ctx.arc(x,y,r,0,Math.PI*2);
- ctx.fill();
- ctx.restore();
+ctx.save();
+ctx.shadowColor=color;
+ctx.shadowBlur=r*4*glow;
+ctx.fillStyle=color;
+ctx.beginPath();
+ctx.arc(x,y,r,0,Math.PI*2);
+ctx.fill();
+ctx.restore();
 }
 
 function lights(t,ms){
- const progress=Math.min(1,ms/4500);
- const colors=[
-  "#ff525d","#ffd95b","#64f5b1",
-  "#7abfff","#ff9eff"
- ];
+const progress=Math.min(1,ms/4500);
+const colors=[
+"#ff525d","#ffd95b","#64f5b1",
+"#7abfff","#ff9eff"
+];
 
- for(let row=0;row<6;row++){
-  const p=(row+1)/7;
-  const y=t.top+t.h*p;
-  const half=t.w*p*.47;
+for(let row=0;row<6;row++){
+const p=(row+1)/7;
+const y=t.top+t.h*p;
+const half=t.w*p*.47;
 
-  ctx.beginPath();
+ctx.beginPath();
 
-  for(let i=0;i<=17;i++){
-   const x=t.x-half+2*half*i/17;
-   const zig=Math.sin(i*Math.PI/2)*t.h*.018;
+for(let i=0;i<=17;i++){
+const x=t.x-half+2*half*i/17;
+const zig=Math.sin(i*Math.PI/2)*t.h*.018;
 
-   if(i===0)ctx.moveTo(x,y+zig);
-   else ctx.lineTo(x,y+zig);
-  }
+if(i===0)ctx.moveTo(x,y+zig);
+else ctx.lineTo(x,y+zig);
+}
 
-  ctx.strokeStyle="rgba(35,82,49,.9)";
-  ctx.lineWidth=2;
-  ctx.stroke();
+ctx.strokeStyle="rgba(35,82,49,.9)";
+ctx.lineWidth=2;
+ctx.stroke();
 
-  for(let i=0;i<=17;i++){
-   const order=row*18+i;
-   if(progress*110<order)continue;
+for(let i=0;i<=17;i++){
+const order=row*18+i;
+if(progress*110<order)continue;
 
-   const x=t.x-half+2*half*i/17;
-   const zig=Math.sin(i*Math.PI/2)*t.h*.018;
+const x=t.x-half+2*half*i/17;
+const zig=Math.sin(i*Math.PI/2)*t.h*.018;
 
-   bulb(
-    x,y+zig,
-    Math.max(2.5,t.w*.01),
-    colors[(row+i)%colors.length],
-    .8+.5*Math.sin(ms*.006+order)
-   );
-  }
- }
+bulb(
+x,y+zig,
+Math.max(2.5,t.w*.01),
+colors[(row+i)%colors.length],
+.8+.5*Math.sin(ms*.006+order)
+);
+}
+}
 }
 
 function sparkles(t,ms){
- const progress=Math.max(0,Math.min(1,(ms-2500)/4300));
+const progress=Math.max(0,Math.min(1,(ms-2500)/4300));
 
- for(let i=0;i<180*progress;i++){
-  const py=random(i+31);
-  const span=t.w*py*.46;
-  const x=t.x+(random(i+212)-.5)*2*span;
-  const y=t.top+py*t.h;
+for(let i=0;i<180*progress;i++){
+const py=random(i+31);
+const span=t.w*py*.46;
+const x=t.x+(random(i+212)-.5)*2*span;
+const y=t.top+py*t.h;
 
-  bulb(
-   x,y,
-   1+random(i+98)*1.7,
-   ["#fff9d6","#ffffff","#bafcff"][i%3],
-   .5+.5*Math.sin(ms*.004+i*3)
-  );
- }
+bulb(
+x,y,
+1+random(i+98)*1.7,
+["#fff9d6","#ffffff","#bafcff"][i%3],
+.5+.5*Math.sin(ms*.004+i*3)
+);
+}
 }
 
-function snow(t,ms){
- const progress=Math.max(0,Math.min(1,(ms-3800)/2500));
+// SNOW INSIDE THE CHRISTMAS TREE
 
- for(let i=0;i<90*progress;i++){
-  const speed=.000025+random(i+81)*.000045;
-  const py=(random(i+432)+ms*speed)%1;
+function treeSnow(t,ms){
+const progress=Math.max(0,Math.min(1,(ms-3800)/2500));
 
-  const x=t.x+(random(i+534)-.5)*t.w;
-  const y=t.top+py*t.h;
+for(let i=0;i<90*progress;i++){
+const speed=.000025+random(i+81)*.000045;
+const py=(random(i+432)+ms*speed)%1;
 
-  ctx.fillStyle="rgba(245,255,255,.8)";
-  ctx.beginPath();
-  ctx.arc(x,y,1+random(i+301)*1.6,0,Math.PI*2);
-  ctx.fill();
- }
+const x=t.x+(random(i+534)-.5)*t.w;
+const y=t.top+py*t.h;
+
+ctx.fillStyle="rgba(245,255,255,.8)";
+ctx.beginPath();
+ctx.arc(x,y,1+random(i+301)*1.6,0,Math.PI*2);
+ctx.fill();
+}
 }
 
-// EXTRA-BRIGHT LARGE GOLDEN STAR
+// NEW: FULL-SCREEN FALLING SNOW
+
+function screenSnow(ms){
+
+const W=area.clientWidth;
+const H=area.clientHeight;
+
+// Snow begins gradually.
+const progress=Math.max(
+0,
+Math.min(1,(ms-1000)/3000)
+);
+
+// Number of snowflakes across the camera.
+const count=Math.floor(120*progress);
+
+for(let i=0;i<count;i++){
+
+// Different falling speeds.
+const speed=
+.000035+random(i+700)*.000065;
+
+// Continuous vertical movement.
+const py=
+(random(i+800)+ms*speed)%1;
+
+// Gentle horizontal drifting.
+const drift=
+Math.sin(ms*.0007+i*2.1)*12;
+
+// Position across entire camera.
+const x=
+random(i+900)*W+drift;
+
+const y=py*H;
+
+// Different snowflake sizes.
+const radius=
+1+random(i+1000)*2.5;
+
+// Different transparency.
+const alpha=
+.35+random(i+1100)*.55;
+
+ctx.save();
+
+ctx.globalAlpha=alpha;
+
+ctx.fillStyle="#ffffff";
+
+ctx.shadowColor="#ffffff";
+ctx.shadowBlur=radius*2;
+
+ctx.beginPath();
+ctx.arc(x,y,radius,0,Math.PI*2);
+ctx.fill();
+
+ctx.restore();
+}
+}
+
+// BRIGHT GOLDEN STAR ON TRIANGLE TIP
 
 function star(t,ms){
- if(ms<3200)return;
+if(ms<3200)return;
 
- const fade=Math.min(1,(ms-3200)/900);
+const fade=Math.min(1,(ms-3200)/900);
 
- // Larger star, scaled to fit the tree.
- const radius=Math.min(
-  t.w*.115,
-  t.h*.12
- )*(1+.08*Math.sin(ms*.005));
+const radius=Math.min(
+t.w*.115,
+t.h*.12
+)*(1+.08*Math.sin(ms*.005));
 
- // Position near the upper portion of the tree.
- const x=t.x;
- const y=t.top+t.h*.23;
+const x=t.x;
+const y=t.top;
 
- ctx.save();
- ctx.translate(x,y);
- ctx.globalAlpha=fade;
+ctx.save();
+ctx.translate(x,y);
+ctx.globalAlpha=fade;
 
- // Large soft halo
- const halo=ctx.createRadialGradient(
-  0,0,0,
-  0,0,radius*2.2
- );
+const halo=ctx.createRadialGradient(
+0,0,0,
+0,0,radius*2.2
+);
 
- halo.addColorStop(0,"rgba(255,255,220,.85)");
- halo.addColorStop(.25,"rgba(255,220,70,.55)");
- halo.addColorStop(1,"rgba(255,190,0,0)");
+halo.addColorStop(0,"rgba(255,255,220,.85)");
+halo.addColorStop(.25,"rgba(255,220,70,.55)");
+halo.addColorStop(1,"rgba(255,190,0,0)");
 
- ctx.fillStyle=halo;
- ctx.beginPath();
- ctx.arc(0,0,radius*2.2,0,Math.PI*2);
- ctx.fill();
+ctx.fillStyle=halo;
+ctx.beginPath();
+ctx.arc(0,0,radius*2.2,0,Math.PI*2);
+ctx.fill();
 
- // Golden star with strong glow
- ctx.shadowColor="#ffd700";
- ctx.shadowBlur=45;
- ctx.fillStyle="#fff3a0";
- ctx.strokeStyle="#ffbf00";
- ctx.lineWidth=Math.max(2,radius*.09);
+ctx.shadowColor="#ffd700";
+ctx.shadowBlur=45;
+ctx.fillStyle="#fff3a0";
+ctx.strokeStyle="#ffbf00";
+ctx.lineWidth=Math.max(2,radius*.09);
 
- ctx.beginPath();
+ctx.beginPath();
 
- for(let i=0;i<10;i++){
-  const a=-Math.PI/2+i*Math.PI/5;
-  const r=i%2===0?radius:radius*.43;
-  const px=Math.cos(a)*r;
-  const py=Math.sin(a)*r;
+for(let i=0;i<10;i++){
+const a=-Math.PI/2+i*Math.PI/5;
+const r=i%2===0?radius:radius*.43;
+const px=Math.cos(a)*r;
+const py=Math.sin(a)*r;
 
-  if(i===0)ctx.moveTo(px,py);
-  else ctx.lineTo(px,py);
- }
-
- ctx.closePath();
- ctx.fill();
- ctx.stroke();
-
- // White center for extra brightness
- ctx.shadowColor="#ffffff";
- ctx.shadowBlur=25;
- ctx.fillStyle="#ffffff";
- ctx.beginPath();
- ctx.arc(0,0,radius*.17,0,Math.PI*2);
- ctx.fill();
-
- ctx.restore();
+if(i===0)ctx.moveTo(px,py);
+else ctx.lineTo(px,py);
 }
+
+ctx.closePath();
+ctx.fill();
+ctx.stroke();
+
+ctx.shadowColor="#ffffff";
+ctx.shadowBlur=25;
+ctx.fillStyle="#ffffff";
+
+ctx.beginPath();
+ctx.arc(0,0,radius*.17,0,Math.PI*2);
+ctx.fill();
+
+ctx.restore();
+}
+
+// COMPLETE CHRISTMAS MAGIC
 
 function drawMagic(t,ms){
- ctx.save();
- treePath(t);
- ctx.clip();
 
- lights(t,ms);
- sparkles(t,ms);
- snow(t,ms);
- star(t,ms);
+// Layer 1: Effects inside the triangle.
+ctx.save();
 
- ctx.restore();
+treePath(t);
+ctx.clip();
+
+lights(t,ms);
+sparkles(t,ms);
+treeSnow(t,ms);
+
+ctx.restore();
+
+// Layer 2: Snow across the entire camera.
+screenSnow(ms);
+
+// Layer 3: Star above the tree.
+// Drawn last so it remains bright and visible.
+star(t,ms);
 }
 
+// ANIMATION LOOP
+
 function animate(time){
- ctx.clearRect(
-  0,0,
-  area.clientWidth,
-  area.clientHeight
- );
 
- const t=tree();
+ctx.clearRect(
+0,0,
+area.clientWidth,
+area.clientHeight
+);
 
- if(mode==="adjust")outline(t);
+const t=tree();
 
- if(mode==="playing"){
-  drawMagic(t,time-animationStart);
- }
+if(mode==="adjust"){
+outline(t);
+}
 
- requestAnimationFrame(animate);
+if(mode==="playing"){
+drawMagic(t,time-animationStart);
+}
+
+requestAnimationFrame(animate);
 }
 
 requestAnimationFrame(animate);
 
-// ORIGINAL CHRISTMAS ROCK-STYLE INSTRUMENTAL
-// No external audio file required.
+// MIDI-STYLE JINGLE BELLS
 
-let audio=null;
+const melody=[
+["E5",1],["E5",1],["E5",2],
+["E5",1],["E5",1],["E5",2],
+["E5",1],["G5",1],["C5",1],
+["D5",1],["E5",4],
+["F5",1],["F5",1],["F5",1],
+["F5",1],["F5",1],
+["E5",1],["E5",1],["E5",1],
+["E5",1],
+["D5",1],["D5",1],
+["E5",1],["D5",2],["G5",2]
+];
+
+const frequencies={
+C5:523.25,
+D5:587.33,
+E5:659.25,
+F5:698.46,
+G5:783.99
+};
+
+let audioContext=null;
 let musicTimer=null;
-let musicStep=0;
-let nextBeatTime=0;
-
-const BPM=132;
-const beat=60/BPM;
-const stepLength=beat/2;
-
-const bassNotes=[
-  130.81,130.81,196,196,
-  174.61,174.61,196,196,
-  130.81,130.81,196,196,
-  174.61,196,130.81,196
-];
-
-const bellNotes=[
-  659.25,0,783.99,659.25,
-  587.33,0,523.25,0,
-  659.25,0,783.99,880,
-  783.99,659.25,587.33,523.25
-];
-
-function synth(freq,time,duration,type,volume){
- if(!audio||!freq)return;
-
- const osc=audio.createOscillator();
- const gain=audio.createGain();
-
- osc.type=type;
- osc.frequency.setValueAtTime(freq,time);
-
- gain.gain.setValueAtTime(.0001,time);
- gain.gain.exponentialRampToValueAtTime(
-  volume,time+.015
- );
- gain.gain.exponentialRampToValueAtTime(
-  .0001,time+duration
- );
-
- osc.connect(gain);
- gain.connect(audio.destination);
-
- osc.start(time);
- osc.stop(time+duration+.02);
-}
-
-function drum(time,kind){
- if(!audio)return;
-
- const osc=audio.createOscillator();
- const gain=audio.createGain();
-
- osc.type=kind==="kick"?"sine":"triangle";
-
- const f=kind==="kick"?135:190;
-
- osc.frequency.setValueAtTime(f,time);
- osc.frequency.exponentialRampToValueAtTime(
-  kind==="kick"?48:90,time+.12
- );
-
- gain.gain.setValueAtTime(.18,time);
- gain.gain.exponentialRampToValueAtTime(
-  .0001,time+.16
- );
-
- osc.connect(gain);
- gain.connect(audio.destination);
-
- osc.start(time);
- osc.stop(time+.18);
-}
-
-function scheduleStep(i,time){
- const index=i%16;
-
- // Walking bass
- synth(
-  bassNotes[index],
-  time,
-  stepLength*.8,
-  "triangle",
-  .075
- );
-
- // Drums
- if(i%4===0)drum(time,"kick");
- if(i%4===2)drum(time,"snare");
-
- // Bright bells
- if(bellNotes[index]){
-  synth(
-   bellNotes[index],
-   time,
-   stepLength*.85,
-   "sine",
-   .055
-  );
- }
-
- // Rhythmic chord-like accompaniment
- if(i%2===1){
-  const root=index<8?261.63:349.23;
-
-  synth(root,time,.12,"triangle",.025);
-  synth(root*1.25,time,.12,"triangle",.02);
-  synth(root*1.5,time,.12,"triangle",.02);
- }
-}
+let noteIndex=0;
+let musicGeneration=0;
 
 function stopMusic(){
- if(musicTimer!==null){
-  clearInterval(musicTimer);
-  musicTimer=null;
- }
+
+musicGeneration++;
+
+if(musicTimer!==null){
+clearTimeout(musicTimer);
+musicTimer=null;
 }
 
-function scheduler(){
- if(!audio||!soundEnabled||mode!=="playing")return;
+noteIndex=0;
 
- while(nextBeatTime<audio.currentTime+.15){
-  scheduleStep(musicStep,nextBeatTime);
-  musicStep++;
-  nextBeatTime+=stepLength;
- }
+if(audioContext&&audioContext.state==="running"){
+audioContext.suspend().catch(console.warn);
+}
+}
+
+function playTone(note,duration){
+
+if(!audioContext||!soundEnabled)return;
+
+const oscillator=audioContext.createOscillator();
+const gain=audioContext.createGain();
+const now=audioContext.currentTime;
+
+oscillator.type="triangle";
+oscillator.frequency.value=frequencies[note];
+
+gain.gain.setValueAtTime(.0001,now);
+
+gain.gain.exponentialRampToValueAtTime(
+.11,now+.025
+);
+
+gain.gain.exponentialRampToValueAtTime(
+.0001,now+duration*.88
+);
+
+oscillator.connect(gain);
+gain.connect(audioContext.destination);
+
+oscillator.start(now);
+oscillator.stop(now+duration);
+}
+
+function nextNote(generation){
+
+if(generation!==musicGeneration||
+mode!=="playing"||
+!soundEnabled)return;
+
+const item=melody[noteIndex%melody.length];
+
+noteIndex++;
+
+const duration=item[1]*210;
+
+playTone(
+item[0],
+duration/1000*.88
+);
+
+musicTimer=setTimeout(
+()=>nextNote(generation),
+duration
+);
 }
 
 async function startMusic(){
- if(!soundEnabled)return;
 
- try{
-  const AudioClass=
-   window.AudioContext||window.webkitAudioContext;
+stopMusic();
 
-  if(!AudioClass){
-   status("Audio is not supported on this browser.");
-   return;
-  }
+if(!soundEnabled)return;
 
-  if(!audio)audio=new AudioClass();
+const generation=musicGeneration;
 
-  await audio.resume();
+try{
 
-  stopMusic();
+const AudioClass=
+window.AudioContext||
+window.webkitAudioContext;
 
-  musicStep=0;
-  nextBeatTime=audio.currentTime+.05;
-
-  scheduler();
-  musicTimer=setInterval(scheduler,40);
-
- }catch(e){
-  console.error(e);
-  status("Magic is playing, but sound could not start.");
- }
+if(!AudioClass){
+status("Audio unavailable.");
+return;
 }
 
+if(!audioContext){
+audioContext=new AudioClass();
+}
+
+await audioContext.resume();
+
+if(generation!==musicGeneration||
+mode!=="playing"||
+!soundEnabled)return;
+
+nextNote(generation);
+
+}catch(error){
+console.error(error);
+status("Magic is playing, but audio could not start.");
+}
+}
+
+// START MAGIC
+
 magicBtn.onclick=()=>{
- mode="playing";
- animationStart=performance.now();
- update();
- status("Christmas Magic is playing!");
- startMusic();
+
+mode="playing";
+animationStart=performance.now();
+
+update();
+
+status("Christmas Magic is playing!");
+
+startMusic();
 };
+
+// REPLAY
 
 replayBtn.onclick=()=>{
- animationStart=performance.now();
- stopMusic();
- startMusic();
- status("Replaying Christmas Magic!");
+
+animationStart=performance.now();
+
+startMusic();
+
+status("Replaying Christmas Magic!");
 };
+
+// DECORATE ANOTHER TREE
 
 anotherBtn.onclick=()=>{
- stopMusic();
- mode="adjust";
- update();
- status("Position the outline for another tree.");
+
+stopMusic();
+
+mode="adjust";
+
+update();
+
+status("Position the outline for another tree.");
 };
+
+// SOUND
 
 soundBtn.onclick=()=>{
- soundEnabled=!soundEnabled;
 
- soundBtn.textContent=
-  soundEnabled?"SOUND: ON":"SOUND: OFF";
+soundEnabled=!soundEnabled;
 
- if(soundEnabled)startMusic();
- else stopMusic();
+soundBtn.textContent=
+soundEnabled?"SOUND: ON":"SOUND: OFF";
+
+if(soundEnabled)startMusic();
+else stopMusic();
 };
 
+// PAUSE WHEN HIDDEN
+
 document.addEventListener("visibilitychange",()=>{
- if(document.hidden)stopMusic();
+
+if(document.hidden){
+stopMusic();
+}
 });
 
+// CLEANUP
+
 window.addEventListener("pagehide",()=>{
- stopMusic();
 
- if(audio)audio.close();
+stopMusic();
 
- if(stream){
-  stream.getTracks().forEach(t=>t.stop());
- }
+if(audioContext){
+audioContext.close().catch(console.warn);
+}
+
+if(stream){
+stream.getTracks().forEach(t=>t.stop());
+}
 });
 
 update();
