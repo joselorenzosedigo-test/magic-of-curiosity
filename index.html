@@ -3,929 +3,780 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport"
-content="width=device-width,initial-scale=1,viewport-fit=cover">
+content="width=device-width, initial-scale=1, viewport-fit=cover">
 
 <title>The Magic of Curiosity</title>
-
-<script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 
 <style>
 * {
   box-sizing: border-box;
 }
 
-html, body {
+body {
   margin: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: transparent;
+  background: #071e20;
   color: white;
   font-family: Arial, sans-serif;
-}
-
-/* Preserve the working camera transparency */
-
-a-scene,
-a-scene canvas {
-  background: transparent !important;
-}
-
-#magicCanvas {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 5;
-}
-
-#ui {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  pointer-events: none;
-}
-
-#header {
-  position: absolute;
-  top: 0;
-  width: 100%;
   text-align: center;
-  padding:
-    calc(12px + env(safe-area-inset-top))
-    10px 12px;
-  background:
-    linear-gradient(#001b20bb, transparent);
 }
 
 h1 {
-  font-family: Georgia, serif;
-  font-size: 23px;
-  color: #ffe5a0;
-  margin: 5px;
+  color: #ffdf85;
+  font-size: 25px;
+  margin: 12px 0 5px;
 }
 
-#status {
-  position: absolute;
-  top: 23%;
-  left: 8%;
-  width: 84%;
-  text-align: center;
-  font-size: 15px;
-  text-shadow: 0 2px 8px black;
-}
-
-button, select {
-  padding: 10px;
-  margin: 3px;
-  border-radius: 10px;
-  border: 1px solid #ffe5a0;
-  background: #174448;
-  color: white;
+.subtitle {
   font-size: 13px;
+  color: #d4e7e0;
+  margin-bottom: 12px;
+}
+
+#cameraArea {
+  position: relative;
+  width: 96%;
+  height: 58dvh;
+  min-height: 280px;
+  max-height: 650px;
+  margin: auto;
+  overflow: hidden;
+  background: #17383a;
+  border: 2px solid #638f82;
+  border-radius: 15px;
+}
+
+#camera {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
+  object-fit: cover;
+  display: none;
+}
+
+#effects {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+
+#placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  color: #d4e7e0;
+}
+
+button {
+  background: #ffdf85;
+  color: #17302a;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 15px;
+  margin: 5px;
+  font-size: 14px;
   font-weight: bold;
   cursor: pointer;
-}
-
-button:focus-visible,
-select:focus-visible {
-  outline: 3px solid white;
+  min-height: 44px;
 }
 
 button:disabled {
-  opacity: .45;
+  opacity: 0.5;
 }
 
-#start {
-  position: absolute;
-  bottom: 20%;
-  left: 15%;
-  width: 70%;
-  background: #f4d477;
-  color: #123332;
-  font-size: 16px;
-  pointer-events: auto;
+.secondary {
+  background: #24575a;
+  color: white;
+  border: 1px solid #57938a;
 }
 
-#panel {
-  position: absolute;
-  bottom:
-    calc(12px + env(safe-area-inset-bottom));
-  left: 3%;
-  width: 94%;
-  max-height: 45dvh;
-  overflow-y: auto;
-  background: #082b30e8;
-  border: 1px solid #ffe5a0;
-  border-radius: 18px;
+#controls {
+  width: 96%;
+  max-width: 800px;
+  margin: 12px auto;
   padding: 12px;
-  text-align: center;
-  pointer-events: auto;
+  background: #103438;
+  border-radius: 14px;
+}
+
+#adjustPanel {
   display: none;
+  margin-top: 12px;
 }
 
-.row {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 3px;
+.sliderGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  text-align: left;
 }
 
-#finale, #replay {
-  display: none;
-  background: #f4d477;
-  color: #123332;
+label {
+  display: block;
+  font-size: 13px;
 }
 
-#calibration {
-  display: none;
-  border-top: 1px solid #ffe5a066;
-  margin-top: 10px;
-  padding-top: 10px;
+input[type="range"] {
+  width: 100%;
+  margin-top: 8px;
+  accent-color: #ffdf85;
 }
 
-#values {
+#status {
+  min-height: 22px;
+  padding: 8px;
+  font-size: 13px;
+  color: #c7f5dc;
+}
+
+.note {
   font-size: 12px;
-  margin: 8px;
+  color: #c5ded5;
   line-height: 1.5;
 }
 
-#message {
-  font-size: 14px;
-  margin: 8px;
+.hidden {
+  display: none !important;
 }
 
-#showPanel {
-  position: absolute;
-  bottom:
-    calc(15px + env(safe-area-inset-bottom));
-  right: 12px;
-  display: none;
-  pointer-events: auto;
-}
+@media(max-width: 450px) {
+  #cameraArea {
+    height: 52dvh;
+  }
 
-.small {
-  font-size: 11px;
-  opacity: .85;
+  button {
+    font-size: 12px;
+    padding: 10px;
+  }
 }
 </style>
 </head>
 
 <body>
 
-<!-- WORKING MINDAR CAMERA CONFIGURATION -->
+<h1>THE MAGIC OF CURIOSITY</h1>
 
-<a-scene
-mindar-image="
-imageTargetSrc: ./curiosity-target.mind;
-autoStart: false;
-uiLoading: yes;
-uiScanning: no;
-uiError: yes;"
-color-space="sRGB"
-renderer="colorManagement: true; alpha: true;"
-background="color: #000000; transparent: true"
-vr-mode-ui="enabled: false"
-device-orientation-permission-ui="enabled: false">
+<div class="subtitle">
+  Every Christmas Tree Deserves a Little Magic
+</div>
 
-<a-camera
-position="0 0 0"
-look-controls="enabled: false">
-</a-camera>
+<div id="cameraArea">
 
-<a-entity
-id="target"
-mindar-image-target="targetIndex: 0">
-</a-entity>
+  <video
+    id="camera"
+    autoplay
+    muted
+    playsinline>
+  </video>
 
-</a-scene>
+  <div id="placeholder">
+    Tap START CAMERA to begin your Christmas magic.
+  </div>
 
-<canvas id="magicCanvas"></canvas>
+  <canvas id="effects"></canvas>
 
-<div id="ui">
-
-<div id="header">
-<h1>The Magic of Curiosity</h1>
-<small>WONDER BEGINS WITH A QUESTION</small>
 </div>
 
 <div id="status">
-Find the yellow question mark!
+  Ready to start.
 </div>
 
-<button id="start">
-✨ BEGIN THE DISCOVERY ✨
-</button>
+<div id="controls">
 
-<div id="panel">
+  <button id="startBtn">
+    START CAMERA
+  </button>
 
-<div id="message">
-Discover the three magical gifts!
+  <button id="magicBtn" class="hidden">
+    OK, MAKE MAGIC!
+  </button>
+
+  <button id="replayBtn" class="hidden">
+    REPLAY THE MAGIC
+  </button>
+
+  <button id="anotherBtn" class="secondary hidden">
+    DECORATE ANOTHER TREE
+  </button>
+
+  <button id="soundBtn" class="secondary hidden">
+    SOUND: ON
+  </button>
+
+  <div id="adjustPanel">
+
+    <p class="note">
+      Adjust the outline until it fits your Christmas tree.
+    </p>
+
+    <div class="sliderGrid">
+
+      <label>
+        LEFT / RIGHT
+        <input
+          type="range"
+          id="posX"
+          min="15"
+          max="85"
+          value="50">
+      </label>
+
+      <label>
+        UP / DOWN
+        <input
+          type="range"
+          id="posY"
+          min="20"
+          max="80"
+          value="51">
+      </label>
+
+      <label>
+        TREE WIDTH
+        <input
+          type="range"
+          id="treeW"
+          min="20"
+          max="95"
+          value="66">
+      </label>
+
+      <label>
+        TREE HEIGHT
+        <input
+          type="range"
+          id="treeH"
+          min="25"
+          max="95"
+          value="79">
+      </label>
+
+    </div>
+
+    <p class="note">
+      Keep your phone steady after pressing OK.
+    </p>
+
+  </div>
+
 </div>
 
-<div class="row">
-
-<button id="giftSnow">
-🎁 Let It Snow
-</button>
-
-<button id="giftLights">
-🎁 Light Up Christmas
-</button>
-
-<button id="giftStar">
-🎁 Make a Wish
-</button>
-
-</div>
-
-<div class="row">
-
-<button id="finale">
-🌟 DISCOVER THE FINAL SECRET
-</button>
-
-<button id="replay">
-↻ REPLAY THE MAGIC
-</button>
-
-</div>
-
-<div class="row">
-
-<button id="music">
-🔊 Music On
-</button>
-
-<button id="calibrate">
-⚙ Calibrate
-</button>
-
-<button id="hide">
-Hide Controls
-</button>
-
-</div>
-
-<div id="calibration">
-
-<h3>Christmas Magic Calibration</h3>
-
-<select id="selection">
-<option value="lower">
-Lower Christmas Lights
-</option>
-
-<option value="upper">
-Upper Christmas Lights
-</option>
-
-<option value="star">
-Glowing Star
-</option>
-</select>
-
-<div class="row">
-<button id="up">↑ Up</button>
-<button id="down">↓ Down</button>
-<button id="left">← Left</button>
-<button id="right">→ Right</button>
-</div>
-
-<div class="row">
-<button id="smaller">− Size</button>
-<button id="larger">+ Size</button>
-</div>
-
-<div class="row">
-<button id="closer">− Closer</button>
-<button id="spread">+ Spread</button>
-</div>
-
-<div id="values"></div>
-
-<div class="row">
-<button id="preview">Preview All</button>
-<button id="save">Save</button>
-<button id="reset">Reset</button>
-</div>
-
-<p class="small">
-Calibration is saved on this device.
+<p class="note">
+  Christmas Magic works directly in your browser.
+  No app installation required.
 </p>
-
-</div>
-</div>
-
-<button id="showPanel">
-Show Controls
-</button>
-
-</div>
 
 <script>
 "use strict";
 
-const $ = id => document.getElementById(id);
+// ELEMENTS
 
-const scene = document.querySelector("a-scene");
-const target = $("target");
-const canvas = $("magicCanvas");
+const video = document.getElementById("camera");
+const canvas = document.getElementById("effects");
 const ctx = canvas.getContext("2d");
 
-/* STATE */
+const cameraArea = document.getElementById("cameraArea");
+const placeholder = document.getElementById("placeholder");
 
-let detected = false;
-let mode = "none";
-let calibrationOpen = false;
+const startBtn = document.getElementById("startBtn");
+const magicBtn = document.getElementById("magicBtn");
+const replayBtn = document.getElementById("replayBtn");
+const anotherBtn = document.getElementById("anotherBtn");
+const soundBtn = document.getElementById("soundBtn");
 
-const discovered = new Set();
+const adjustPanel = document.getElementById("adjustPanel");
+const statusBox = document.getElementById("status");
 
-let finaleRunning = false;
-let finaleTime = 0;
-let previousFrame = 0;
+const posX = document.getElementById("posX");
+const posY = document.getElementById("posY");
+const treeW = document.getElementById("treeW");
+const treeH = document.getElementById("treeH");
 
-let soundOn = true;
-let audio = null;
-let musicTimers = [];
+// STATE
 
-/*
-FINAL CALIBRATION VALUES
-Taken from Enzo's saved settings.
-*/
+let cameraStream = null;
+let mode = "idle";
+let animationStart = 0;
 
-const defaults = {
-  lower: {
-    x: -0.40,
-    y: -4.40,
-    size: 5.50,
-    spacing: 1.40
-  },
+let soundEnabled = true;
+let audioContext = null;
+let musicTimer = null;
+let noteIndex = 0;
 
-  upper: {
-    x: 0.00,
-    y: -2.10,
-    size: 6.60,
-    spacing: 1.10
-  },
+// CANVAS
 
-  star: {
-    x: 0.00,
-    y: 2.20,
-    size: 1.70,
-    spacing: 1.00
+function resizeCanvas() {
+
+  const rect = cameraArea.getBoundingClientRect();
+
+  const ratio = Math.min(
+    window.devicePixelRatio || 1,
+    2
+  );
+
+  canvas.width = Math.round(rect.width * ratio);
+  canvas.height = Math.round(rect.height * ratio);
+
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+}
+
+window.addEventListener("resize", resizeCanvas);
+
+resizeCanvas();
+
+// STATUS
+
+function setStatus(message) {
+  statusBox.textContent = message;
+}
+
+// BUTTON VISIBILITY
+
+function updateControls() {
+
+  startBtn.classList.toggle(
+    "hidden",
+    mode !== "idle"
+  );
+
+  magicBtn.classList.toggle(
+    "hidden",
+    mode !== "adjust"
+  );
+
+  replayBtn.classList.toggle(
+    "hidden",
+    mode !== "playing"
+  );
+
+  anotherBtn.classList.toggle(
+    "hidden",
+    mode !== "playing"
+  );
+
+  soundBtn.classList.toggle(
+    "hidden",
+    mode !== "playing"
+  );
+
+  adjustPanel.style.display =
+    mode === "adjust" ? "block" : "none";
+}
+
+// CAMERA
+
+async function startCamera() {
+
+  startBtn.disabled = true;
+
+  setStatus("Starting camera...");
+
+  try {
+
+    if (!navigator.mediaDevices ||
+        !navigator.mediaDevices.getUserMedia) {
+
+      throw new Error(
+        "Camera unavailable. Open this page using HTTPS."
+      );
+    }
+
+    cameraStream =
+      await navigator.mediaDevices.getUserMedia({
+
+        audio: false,
+
+        video: {
+          facingMode: {
+            ideal: "environment"
+          }
+        }
+
+      });
+
+    video.srcObject = cameraStream;
+
+    await video.play();
+
+    video.style.display = "block";
+
+    placeholder.style.display = "none";
+
+    mode = "adjust";
+
+    updateControls();
+
+    setStatus(
+      "Fit the outline around your Christmas tree."
+    );
+
+  } catch (error) {
+
+    console.error(error);
+
+    if (cameraStream) {
+      cameraStream.getTracks().forEach(
+        track => track.stop()
+      );
+      cameraStream = null;
+    }
+
+    mode = "idle";
+
+    updateControls();
+
+    setStatus(
+      "Camera error: " +
+      (error.message || "Please check permissions.")
+    );
+
+  } finally {
+
+    startBtn.disabled = false;
+
   }
-};
+}
 
-const calibration = JSON.parse(
-  JSON.stringify(defaults)
+startBtn.addEventListener(
+  "click",
+  startCamera
 );
 
-/*
-Use a new storage key so old calibration
-values do not override the final defaults.
-*/
+// TREE POSITION
 
-const STORAGE_KEY =
-  "curiosityFinalCalibrationV1";
+function getTree() {
 
-try {
-  const saved = JSON.parse(
-    localStorage.getItem(STORAGE_KEY)
-  );
+  const width = cameraArea.clientWidth;
+  const height = cameraArea.clientHeight;
 
-  if (saved) {
-    for (const key of Object.keys(defaults)) {
-      if (!saved[key]) continue;
+  const w = width * Number(treeW.value) / 100;
+  const h = height * Number(treeH.value) / 100;
 
-      for (const field of [
-        "x", "y", "size", "spacing"
-      ]) {
-        const n = Number(saved[key][field]);
-
-        if (!Number.isFinite(n)) continue;
-
-        if (field === "size") {
-          calibration[key][field] =
-            Math.max(.1, Math.min(8, n));
-        } else if (field === "spacing") {
-          calibration[key][field] =
-            Math.max(.5, Math.min(4, n));
-        } else {
-          calibration[key][field] =
-            Math.max(-10, Math.min(10, n));
-        }
-      }
-    }
-  }
-} catch (e) {
-  console.log("Using final defaults");
-}
-
-/* CANVAS */
-
-function resize() {
-  const d = Math.min(
-    window.devicePixelRatio || 1, 2
-  );
-
-  canvas.width = innerWidth * d;
-  canvas.height = innerHeight * d;
-
-  ctx.setTransform(d, 0, 0, d, 0, 0);
-}
-
-window.addEventListener("resize", resize);
-resize();
-
-/* AUDIO */
-
-function initAudio() {
-  try {
-    if (!audio) {
-      const AC =
-        window.AudioContext ||
-        window.webkitAudioContext;
-
-      if (AC) audio = new AC();
-    }
-
-    if (audio && soundOn) {
-      audio.resume();
-    }
-  } catch (e) {
-    console.log("Audio unavailable");
-  }
-}
-
-function tone(freq, duration = .25) {
-  if (!audio || !soundOn || !detected) {
-    return;
-  }
-
-  const now = audio.currentTime;
-
-  const osc = audio.createOscillator();
-  const gain = audio.createGain();
-
-  osc.type = "triangle";
-  osc.frequency.value = freq;
-
-  gain.gain.setValueAtTime(.0001, now);
-
-  gain.gain.exponentialRampToValueAtTime(
-    .05, now + .02
-  );
-
-  gain.gain.exponentialRampToValueAtTime(
-    .0001, now + duration
-  );
-
-  osc.connect(gain);
-  gain.connect(audio.destination);
-
-  osc.start(now);
-  osc.stop(now + duration + .02);
-}
-
-function clearMusic() {
-  musicTimers.forEach(clearTimeout);
-  musicTimers = [];
-}
-
-function chime() {
-  [784, 988, 1175].forEach((note, i) => {
-    const timer = setTimeout(() => {
-      tone(note, .3);
-    }, i * 120);
-
-    musicTimers.push(timer);
-  });
-}
-
-/* MIDI-STYLE JINGLE BELLS */
-
-const melody = [
-  [659,1],[659,1],[659,2],
-  [659,1],[659,1],[659,2],
-  [659,1],[784,1],[523,1],[587,1],
-  [659,4],
-
-  [698,1],[698,1],[698,1],[698,1],
-  [698,1],[659,1],[659,1],[659,1],
-  [659,1],[587,1],[587,1],
-  [659,1],[587,2],[784,2],
-
-  [659,1],[659,1],[659,2],
-  [659,1],[659,1],[659,2],
-  [659,1],[784,1],[523,1],[587,1],
-  [659,4],
-
-  [698,1],[698,1],[698,1],[698,1],
-  [698,1],[659,1],[659,1],[659,1],
-  [784,1],[784,1],[698,1],[587,1],
-  [523,4]
-];
-
-function playJingle(offset = 0) {
-  clearMusic();
-
-  if (!detected || !soundOn) return;
-
-  initAudio();
-
-  let position = 0;
-  const beat = .22;
-
-  for (const [note, beats] of melody) {
-    const duration = beats * beat;
-    const start = position;
-
-    position += duration;
-
-    if (start + duration <= offset) {
-      continue;
-    }
-
-    const delay = Math.max(
-      0, (start - offset) * 1000
-    );
-
-    const timer = setTimeout(() => {
-      tone(
-        note,
-        Math.max(.12, duration * .85)
-      );
-    }, delay);
-
-    musicTimers.push(timer);
-  }
-}
-
-$("music").onclick = () => {
-  soundOn = !soundOn;
-
-  $("music").textContent = soundOn
-    ? "🔊 Music On"
-    : "🔇 Music Off";
-
-  if (!soundOn) {
-    clearMusic();
-  } else {
-    initAudio();
-
-    if (finaleRunning) {
-      playJingle(finaleTime / 1000);
-    }
-  }
-};
-
-/* CALIBRATION */
-
-function updateValues() {
-  const key = $("selection").value;
-  const c = calibration[key];
-
-  $("values").textContent =
-    `X: ${c.x.toFixed(2)} |
-Y: ${c.y.toFixed(2)} |
-Size: ${c.size.toFixed(2)} |
-Spacing: ${c.spacing.toFixed(2)}`;
-
-  $("closer").disabled = key === "star";
-  $("spread").disabled = key === "star";
-}
-
-function adjust(field, amount) {
-  const key = $("selection").value;
-  const c = calibration[key];
-
-  if (
-    field === "spacing" &&
-    key === "star"
-  ) {
-    return;
-  }
-
-  c[field] += amount;
-
-  if (field === "size") {
-    c.size = Math.max(
-      .1, Math.min(8, c.size)
-    );
-  }
-
-  if (field === "spacing") {
-    c.spacing = Math.max(
-      .5, Math.min(4, c.spacing)
-    );
-  }
-
-  if (field === "x" || field === "y") {
-    c[field] = Math.max(
-      -10, Math.min(10, c[field])
-    );
-  }
-
-  updateValues();
-
-  if (detected) {
-    mode = "preview";
-    finaleRunning = false;
-    clearMusic();
-  }
-}
-
-$("up").onclick = () => adjust("y", .1);
-$("down").onclick = () => adjust("y", -.1);
-$("left").onclick = () => adjust("x", -.1);
-$("right").onclick = () => adjust("x", .1);
-
-$("larger").onclick = () => adjust("size", .1);
-$("smaller").onclick = () => adjust("size", -.1);
-
-$("spread").onclick = () => adjust("spacing", .1);
-$("closer").onclick = () => adjust("spacing", -.1);
-
-$("selection").onchange = updateValues;
-
-$("save").onclick = () => {
-  try {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(calibration)
-    );
-
-    $("status").textContent =
-      "Calibration saved on this device.";
-  } catch (e) {
-    $("status").textContent =
-      "Unable to save calibration.";
-  }
-};
-
-$("reset").onclick = () => {
-  for (const key of Object.keys(defaults)) {
-    Object.assign(
-      calibration[key],
-      defaults[key]
-    );
-  }
-
-  updateValues();
-
-  if (detected) {
-    mode = "preview";
-  }
-
-  $("status").textContent =
-    "Final default calibration restored.";
-};
-
-$("calibrate").onclick = () => {
-  calibrationOpen = !calibrationOpen;
-
-  $("calibration").style.display =
-    calibrationOpen ? "block" : "none";
-
-  $("calibrate").textContent =
-    calibrationOpen
-      ? "Close Calibration"
-      : "⚙ Calibrate";
-
-  if (calibrationOpen) {
-    updateValues();
-
-    if (detected) {
-      mode = "preview";
-      finaleRunning = false;
-      clearMusic();
-    }
-  }
-};
-
-$("preview").onclick = () => {
-  if (!detected) return;
-
-  finaleRunning = false;
-  clearMusic();
-
-  mode = "preview";
-
-  $("message").textContent =
-    "Preview: Snow, Lights and Star";
-};
-
-/* THREE MYSTERY GIFTS */
-
-function discover(type) {
-  if (!detected) return;
-
-  initAudio();
-  clearMusic();
-
-  discovered.add(type);
-
-  mode = type;
-  finaleRunning = false;
-
-  const messages = {
-    snow: "❄️ Let It Snow!",
-    lights: "✨ Light Up Christmas!",
-    star: "🌟 Make a Wish!"
-  };
-
-  $("message").textContent =
-    messages[type];
-
-  chime();
-
-  if (discovered.size === 3) {
-    $("finale").style.display =
-      "inline-block";
-  }
-}
-
-$("giftSnow").onclick = () =>
-  discover("snow");
-
-$("giftLights").onclick = () =>
-  discover("lights");
-
-$("giftStar").onclick = () =>
-  discover("star");
-
-/* GRAND FINALE */
-
-function startFinale() {
-  if (!detected) return;
-
-  initAudio();
-  clearMusic();
-
-  finaleRunning = true;
-  finaleTime = 0;
-
-  mode = "finale";
-
-  $("message").textContent =
-    "✨ The magic is awakening...";
-
-  $("replay").style.display =
-    "inline-block";
-
-  playJingle(0);
-}
-
-$("finale").onclick = startFinale;
-$("replay").onclick = startFinale;
-
-/* TRACKED SCREEN POSITION */
-
-function projectPoint(x, y, z = 0) {
-  if (!detected || !scene.camera) {
-    return null;
-  }
-
-  const THREE = AFRAME.THREE;
-  const point = new THREE.Vector3(x, y, z);
-
-  target.object3D.localToWorld(point);
-  point.project(scene.camera);
-
-  if (
-    !Number.isFinite(point.x) ||
-    !Number.isFinite(point.y) ||
-    point.z > 1 ||
-    point.z < -1
-  ) {
-    return null;
-  }
+  const x = width * Number(posX.value) / 100;
+  const y = height * Number(posY.value) / 100;
 
   return {
-    x: (point.x + 1) * innerWidth / 2,
-    y: (1 - point.y) * innerHeight / 2
+    x: x,
+    y: y,
+    w: w,
+    h: h,
+    top: y - h / 2,
+    bottom: y + h / 2
   };
 }
 
-/* CHRISTMAS LIGHTS */
+// TREE SHAPE
 
-function bulb(x, y, color, radius) {
+function treePath(tree) {
+
+  ctx.beginPath();
+
+  ctx.moveTo(
+    tree.x,
+    tree.top
+  );
+
+  ctx.lineTo(
+    tree.x + tree.w / 2,
+    tree.bottom
+  );
+
+  ctx.lineTo(
+    tree.x - tree.w / 2,
+    tree.bottom
+  );
+
+  ctx.closePath();
+}
+
+// ADJUSTMENT OUTLINE
+
+function drawOutline(tree) {
+
+  ctx.save();
+
+  treePath(tree);
+
+  ctx.fillStyle = "rgba(255,220,100,0.07)";
+  ctx.fill();
+
+  ctx.strokeStyle = "#ffdf85";
+  ctx.lineWidth = 3;
+
+  ctx.setLineDash([12, 7]);
+
+  ctx.shadowColor = "#ffdf85";
+  ctx.shadowBlur = 12;
+
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+// LIGHT BULBS
+
+function drawBulb(x, y, radius, color, glow = 1) {
+
   ctx.save();
 
   ctx.shadowColor = color;
-  ctx.shadowBlur = 18;
+  ctx.shadowBlur = radius * 4 * glow;
+
   ctx.fillStyle = color;
 
   ctx.beginPath();
+
   ctx.arc(
-    x, y, radius,
-    0, Math.PI * 2
+    x,
+    y,
+    radius,
+    0,
+    Math.PI * 2
   );
+
   ctx.fill();
 
   ctx.restore();
 }
 
-function drawLights(
-  key, colors, rows, columns, time
-) {
-  const c = calibration[key];
+// DETERMINISTIC RANDOM NUMBERS
+
+function random(seed) {
+
+  const value =
+    Math.sin(seed * 127.1 + 78.233) * 43758.5453;
+
+  return value - Math.floor(value);
+}
+
+// CHRISTMAS LIGHTS
+
+function drawChristmasLights(tree, elapsed) {
+
+  const progress = Math.min(
+    1,
+    elapsed / 4500
+  );
+
+  const colors = [
+    "#ff525d",
+    "#ffd95b",
+    "#64f5b1",
+    "#7abfff",
+    "#ff9eff"
+  ];
+
+  const rows = 6;
+  const segments = 17;
 
   for (let row = 0; row < rows; row++) {
-    const t =
-      row / Math.max(1, rows - 1);
 
-    const width =
-      (.48 - .32 * t) * c.spacing;
+    const p = (row + 1) / (rows + 1);
 
-    for (
-      let col = 0;
-      col < columns;
-      col++
-    ) {
-      const u = columns === 1
-        ? 0
-        : col / (columns - 1);
+    const y = tree.top + tree.h * p;
+
+    const halfWidth = tree.w * p * 0.47;
+
+    // ZIGZAG STRING
+
+    ctx.beginPath();
+
+    for (let i = 0; i <= segments; i++) {
 
       const x =
-        c.x +
-        (u * 2 - 1) *
-        width * c.size;
+        tree.x - halfWidth +
+        (2 * halfWidth * i / segments);
 
-      const y =
-        c.y +
-        ((t - .5) * .9) *
-        c.size;
+      const zigzag =
+        Math.sin(i * Math.PI / 2) *
+        tree.h * 0.018;
 
-      const p = projectPoint(x, y);
+      if (i === 0) {
+        ctx.moveTo(x, y + zigzag);
+      } else {
+        ctx.lineTo(x, y + zigzag);
+      }
+    }
 
-      if (!p) continue;
+    ctx.strokeStyle = "rgba(35,82,49,0.9)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
 
-      const index =
-        row * columns + col;
+    // COLORED BULBS
+
+    for (let i = 0; i <= segments; i++) {
+
+      const order = row * 18 + i;
+
+      if (progress * 110 < order) {
+        continue;
+      }
+
+      const x =
+        tree.x - halfWidth +
+        (2 * halfWidth * i / segments);
+
+      const zigzag =
+        Math.sin(i * Math.PI / 2) *
+        tree.h * 0.018;
 
       const color =
-        colors[index % colors.length];
+        colors[(row + i) % colors.length];
 
-      const pulse =
-        .7 + .3 * Math.sin(
-          time * .004 + index * 1.7
-        );
+      const glow =
+        0.8 +
+        0.5 * Math.sin(elapsed * 0.006 + order);
 
-      bulb(
-        p.x,
-        p.y,
+      drawBulb(
+        x,
+        y + zigzag,
+        Math.max(2.5, tree.w * 0.01),
         color,
-        Math.max(2, 4 * pulse)
+        glow
       );
     }
   }
 }
 
-/* GLOWING GOLDEN STAR */
+// MAGICAL SPARKLES
 
-function drawStar(time) {
-  const c = calibration.star;
-  const p = projectPoint(c.x, c.y);
+function drawSparkles(tree, elapsed) {
 
-  if (!p) return;
+  const progress = Math.max(
+    0,
+    Math.min(1, (elapsed - 2500) / 4300)
+  );
 
-  const size = 55 * c.size;
+  const count = Math.floor(180 * progress);
 
-  const pulse =
-    1 + .12 * Math.sin(
-      time * .004
+  for (let i = 0; i < count; i++) {
+
+    const py = random(i + 31);
+
+    const span =
+      tree.w * py * 0.46;
+
+    const x =
+      tree.x +
+      (random(i + 212) - 0.5) * 2 * span;
+
+    const y =
+      tree.top + py * tree.h;
+
+    const flicker =
+      0.45 +
+      0.55 * Math.sin(elapsed * 0.004 + i * 3);
+
+    const colors = [
+      "#fff9d6",
+      "#ffffff",
+      "#bafcff"
+    ];
+
+    drawBulb(
+      x,
+      y,
+      1 + random(i + 98) * 1.7,
+      colors[i % 3],
+      flicker
     );
+  }
+}
+
+// SNOW
+
+function drawSnow(tree, elapsed) {
+
+  const progress = Math.max(
+    0,
+    Math.min(1, (elapsed - 3800) / 2500)
+  );
+
+  const count = Math.floor(90 * progress);
+
+  for (let i = 0; i < count; i++) {
+
+    const speed =
+      0.000025 +
+      random(i + 81) * 0.000045;
+
+    const py =
+      (random(i + 432) + elapsed * speed) % 1;
+
+    const x =
+      tree.x +
+      (random(i + 534) - 0.5) * tree.w;
+
+    const y =
+      tree.top + py * tree.h;
+
+    ctx.fillStyle = "rgba(245,255,255,0.8)";
+
+    ctx.beginPath();
+
+    ctx.arc(
+      x,
+      y,
+      1 + random(i + 301) * 1.6,
+      0,
+      Math.PI * 2
+    );
+
+    ctx.fill();
+  }
+}
+
+// GOLDEN STAR
+
+function drawStar(tree, elapsed) {
+
+  if (elapsed < 3200) {
+    return;
+  }
+
+  const alpha = Math.min(
+    1,
+    (elapsed - 3200) / 1300
+  );
+
+  const radius =
+    Math.max(7, tree.w * 0.035) *
+    (1 + 0.09 * Math.sin(elapsed * 0.005));
+
+  const starX = tree.x;
+  const starY = tree.top + tree.h * 0.16;
 
   ctx.save();
 
-  ctx.translate(p.x, p.y);
-  ctx.scale(pulse, pulse);
+  ctx.globalAlpha = alpha;
 
-  ctx.shadowColor = "#ffdc62";
-  ctx.shadowBlur = 35;
-  ctx.fillStyle = "#ffe680";
+  ctx.translate(starX, starY);
+
+  ctx.shadowColor = "#ffe375";
+  ctx.shadowBlur =
+    25 + 12 * Math.sin(elapsed * 0.004);
+
+  ctx.fillStyle = "#ffe084";
 
   ctx.beginPath();
 
   for (let i = 0; i < 10; i++) {
+
     const angle =
-      -Math.PI / 2 +
-      i * Math.PI / 5;
+      -Math.PI / 2 + i * Math.PI / 5;
 
-    const radius =
-      i % 2 === 0
-        ? size
-        : size * .43;
+    const r =
+      i % 2 === 0 ? radius : radius * 0.43;
 
-    const x =
-      Math.cos(angle) * radius;
-
-    const y =
-      Math.sin(angle) * radius;
+    const x = Math.cos(angle) * r;
+    const y = Math.sin(angle) * r;
 
     if (i === 0) {
       ctx.moveTo(x, y);
@@ -940,147 +791,48 @@ function drawStar(time) {
   ctx.restore();
 }
 
-/* FALLING SNOW */
+// GRAND FINALE
 
-const snowflakes = [];
-
-function createSnow() {
-  return {
-    x: Math.random() * innerWidth,
-    y: -20,
-    radius: 2 + Math.random() * 4,
-    speed: .6 + Math.random() * 1.8,
-    drift: (Math.random() - .5) * .8
-  };
-}
-
-function drawSnow() {
-  while (snowflakes.length < 85) {
-    snowflakes.push(createSnow());
-  }
+function drawMagic(tree, elapsed) {
 
   ctx.save();
 
-  ctx.fillStyle = "white";
-  ctx.shadowColor = "#d9f5ff";
-  ctx.shadowBlur = 7;
+  // Keep all effects inside the selected tree.
+  treePath(tree);
+  ctx.clip();
 
-  for (const flake of snowflakes) {
-    flake.y += flake.speed;
-    flake.x += flake.drift;
+  drawChristmasLights(tree, elapsed);
 
-    ctx.beginPath();
+  drawSparkles(tree, elapsed);
 
-    ctx.arc(
-      flake.x,
-      flake.y,
-      flake.radius,
-      0,
-      Math.PI * 2
-    );
+  drawSnow(tree, elapsed);
 
-    ctx.fill();
-
-    if (flake.y > innerHeight + 10) {
-      flake.y = -10;
-      flake.x =
-        Math.random() * innerWidth;
-    }
-  }
+  drawStar(tree, elapsed);
 
   ctx.restore();
 }
 
-/* MAIN ANIMATION */
+// ANIMATION LOOP
 
-let previousFrame = 0;
+function animate(timestamp) {
 
-function animate(time) {
-  const delta = previousFrame
-    ? Math.min(
-        100,
-        time - previousFrame
-      )
-    : 0;
+  const width = cameraArea.clientWidth;
+  const height = cameraArea.clientHeight;
 
-  previousFrame = time;
+  ctx.clearRect(0, 0, width, height);
 
-  ctx.clearRect(
-    0, 0,
-    innerWidth, innerHeight
-  );
+  const tree = getTree();
 
-  if (detected) {
-    let snow = false;
-    let lights = false;
-    let star = false;
+  if (mode === "adjust") {
+    drawOutline(tree);
+  }
 
-    if (mode === "snow") {
-      snow = true;
-    }
+  if (mode === "playing") {
 
-    if (mode === "lights") {
-      lights = true;
-    }
+    const elapsed =
+      timestamp - animationStart;
 
-    if (mode === "star") {
-      star = true;
-    }
-
-    if (mode === "preview") {
-      snow = true;
-      lights = true;
-      star = true;
-    }
-
-    if (mode === "finale") {
-      if (finaleRunning) {
-        finaleTime += delta;
-
-        if (finaleTime >= 10000) {
-          finaleTime = 10000;
-          finaleRunning = false;
-
-          $("message").textContent =
-            "🌟 CURIOSITY IS WHERE THE MAGIC BEGINS!";
-        }
-      }
-
-      snow = true;
-      lights = finaleTime >= 2000;
-      star = finaleTime >= 7000;
-    }
-
-    if (snow) {
-      drawSnow();
-    }
-
-    if (lights) {
-      drawLights(
-        "lower",
-        [
-          "#ffe8a0",
-          "#ffffff",
-          "#ffd060"
-        ],
-        7, 11, time
-      );
-
-      drawLights(
-        "upper",
-        [
-          "#ff648a",
-          "#ffe66b",
-          "#6bf7ff",
-          "#b58aff"
-        ],
-        6, 8, time
-      );
-    }
-
-    if (star) {
-      drawStar(time);
-    }
+    drawMagic(tree, elapsed);
   }
 
   requestAnimationFrame(animate);
@@ -1088,94 +840,231 @@ function animate(time) {
 
 requestAnimationFrame(animate);
 
-/* CAMERA AND TRACKING */
+// JINGLE BELLS MUSIC
 
-$("start").onclick = async () => {
-  $("start").style.display = "none";
+const melody = [
+  ["E5",1], ["E5",1], ["E5",2],
+  ["E5",1], ["E5",1], ["E5",2],
+  ["E5",1], ["G5",1], ["C5",1],
+  ["D5",1], ["E5",4],
+  ["F5",1], ["F5",1], ["F5",1],
+  ["F5",1], ["F5",1],
+  ["E5",1], ["E5",1], ["E5",1],
+  ["E5",1],
+  ["D5",1], ["D5",1],
+  ["E5",1], ["D5",2], ["G5",2]
+];
 
-  $("status").textContent =
-    "Starting camera...";
-
-  initAudio();
-
-  try {
-    await scene.systems[
-      "mindar-image-system"
-    ].start();
-
-    $("status").textContent =
-      "Find the yellow question mark.";
-
-  } catch (error) {
-    $("status").textContent =
-      "Unable to start AR.";
-
-    console.error(error);
-  }
+const frequencies = {
+  C5: 523.25,
+  D5: 587.33,
+  E5: 659.25,
+  F5: 698.46,
+  G5: 783.99
 };
 
-scene.addEventListener("arReady", () => {
-  $("status").textContent =
-    "Camera ready. Find the Curiosity Key.";
+function stopMusic() {
+
+  if (musicTimer !== null) {
+    clearTimeout(musicTimer);
+    musicTimer = null;
+  }
+
+  noteIndex = 0;
+}
+
+function playTone(note, duration) {
+
+  if (!audioContext || !soundEnabled) {
+    return;
+  }
+
+  const oscillator =
+    audioContext.createOscillator();
+
+  const gain =
+    audioContext.createGain();
+
+  const now = audioContext.currentTime;
+
+  oscillator.type = "triangle";
+
+  oscillator.frequency.value =
+    frequencies[note];
+
+  gain.gain.setValueAtTime(0.0001, now);
+
+  gain.gain.exponentialRampToValueAtTime(
+    0.11,
+    now + 0.025
+  );
+
+  gain.gain.exponentialRampToValueAtTime(
+    0.0001,
+    now + duration * 0.88
+  );
+
+  oscillator.connect(gain);
+  gain.connect(audioContext.destination);
+
+  oscillator.start(now);
+  oscillator.stop(now + duration);
+}
+
+function playNextNote() {
+
+  if (mode !== "playing" || !soundEnabled) {
+    return;
+  }
+
+  const item =
+    melody[noteIndex % melody.length];
+
+  noteIndex++;
+
+  const duration = item[1] * 210;
+
+  playTone(
+    item[0],
+    duration / 1000 * 0.88
+  );
+
+  musicTimer = setTimeout(
+    playNextNote,
+    duration
+  );
+}
+
+async function startMusic() {
+
+  if (!soundEnabled) {
+    return;
+  }
+
+  try {
+
+    const AudioClass =
+      window.AudioContext ||
+      window.webkitAudioContext;
+
+    if (!AudioClass) {
+      setStatus(
+        "Animation running. Audio is unavailable."
+      );
+      return;
+    }
+
+    if (!audioContext) {
+      audioContext = new AudioClass();
+    }
+
+    await audioContext.resume();
+
+    stopMusic();
+
+    playNextNote();
+
+  } catch (error) {
+
+    console.error(error);
+
+    setStatus(
+      "Animation running, but music could not start."
+    );
+  }
+}
+
+// START MAGIC
+
+magicBtn.addEventListener("click", function() {
+
+  mode = "playing";
+
+  animationStart = performance.now();
+
+  updateControls();
+
+  setStatus(
+    "Christmas Magic is playing! Keep your phone steady."
+  );
+
+  startMusic();
 });
 
-scene.addEventListener("arError", () => {
-  $("status").textContent =
-    "AR initialization error.";
+// REPLAY
+
+replayBtn.addEventListener("click", function() {
+
+  animationStart = performance.now();
+
+  startMusic();
+
+  setStatus("Replaying Christmas Magic!");
 });
 
-target.addEventListener(
-  "targetFound",
-  () => {
-    detected = true;
+// DECORATE ANOTHER TREE
 
-    $("panel").style.display = "block";
-    $("showPanel").style.display = "none";
+anotherBtn.addEventListener("click", function() {
 
-    $("status").textContent =
-      "✨ Curiosity Key detected!";
+  stopMusic();
 
-    if (finaleRunning) {
-      playJingle(finaleTime / 1000);
+  mode = "adjust";
+
+  updateControls();
+
+  setStatus(
+    "Adjust the outline for your next Christmas tree."
+  );
+});
+
+// SOUND CONTROL
+
+soundBtn.addEventListener("click", function() {
+
+  soundEnabled = !soundEnabled;
+
+  soundBtn.textContent =
+    soundEnabled ? "SOUND: ON" : "SOUND: OFF";
+
+  if (!soundEnabled) {
+
+    stopMusic();
+
+  } else if (mode === "playing") {
+
+    startMusic();
+  }
+});
+
+// PAUSE MUSIC WHEN PAGE IS HIDDEN
+
+document.addEventListener(
+  "visibilitychange",
+  function() {
+
+    if (document.hidden) {
+      stopMusic();
     }
   }
 );
 
-target.addEventListener(
-  "targetLost",
-  () => {
-    detected = false;
+// RELEASE CAMERA WHEN PAGE CLOSES
 
-    clearMusic();
+window.addEventListener("pagehide", function() {
 
-    $("panel").style.display = "none";
-    $("showPanel").style.display = "none";
+  stopMusic();
 
-    $("status").textContent =
-      "Find the Curiosity Key again.";
+  if (cameraStream) {
+
+    cameraStream.getTracks().forEach(
+      track => track.stop()
+    );
   }
-);
+});
 
-/* HIDE AND SHOW CONTROLS */
-
-$("hide").onclick = () => {
-  $("panel").style.display = "none";
-
-  if (detected) {
-    $("showPanel").style.display =
-      "block";
-  }
-};
-
-$("showPanel").onclick = () => {
-  if (!detected) return;
-
-  $("panel").style.display = "block";
-  $("showPanel").style.display = "none";
-};
-
-updateValues();
+updateControls();
 
 </script>
+
 </body>
 </html>
