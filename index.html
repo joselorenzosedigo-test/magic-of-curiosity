@@ -84,7 +84,7 @@ h1 {
   align-items: center;
   justify-content: center;
   z-index: 5;
-  background: rgba(5, 30, 30, 0.55);
+  background: rgba(5,30,30,0.55);
   border-radius: 20px;
 }
 
@@ -107,7 +107,7 @@ h1 {
   align-items: center;
   justify-content: center;
   z-index: 5;
-  background: rgba(5, 30, 30, 0.55);
+  background: rgba(5,30,30,0.55);
   border-radius: 20px;
 }
 
@@ -206,7 +206,8 @@ button:disabled {
       id="heightSlider"
       min="25"
       max="95"
-      value="79">
+      value="79"
+      aria-label="Tree height">
   </div>
 
   <div id="widthControl">
@@ -215,7 +216,8 @@ button:disabled {
       id="widthSlider"
       min="20"
       max="95"
-      value="66">
+      value="66"
+      aria-label="Tree width">
   </div>
 
 </div>
@@ -228,22 +230,6 @@ button:disabled {
 
   <button id="startBtn">
     START CAMERA
-  </button>
-
-  <button id="drawBtn" class="secondary hidden">
-    DRAW MY STAR
-  </button>
-
-  <button id="clearBtn" class="secondary hidden">
-    CLEAR STAR
-  </button>
-
-  <button id="defaultBtn" class="secondary hidden">
-    DEFAULT STAR
-  </button>
-
-  <button id="doneBtn" class="hidden">
-    FINISH DRAWING
   </button>
 
   <button id="magicBtn" class="hidden">
@@ -265,9 +251,16 @@ button:disabled {
 </div>
 
 <p class="note">
-  Drag the tree outline to reposition it.<br>
-  Use the side and bottom sliders to resize.
+  Drag the outline to move it.<br>
+  Adjust height on the right and width at the bottom.
 </p>
+
+<audio
+  id="christmasMusic"
+  src="jingle-bell-rock-instrumental.mp3"
+  preload="auto"
+  loop>
+</audio>
 
 <script>
 "use strict";
@@ -295,18 +288,6 @@ const statusBox =
 const startBtn =
   document.getElementById("startBtn");
 
-const drawBtn =
-  document.getElementById("drawBtn");
-
-const clearBtn =
-  document.getElementById("clearBtn");
-
-const defaultBtn =
-  document.getElementById("defaultBtn");
-
-const doneBtn =
-  document.getElementById("doneBtn");
-
 const magicBtn =
   document.getElementById("magicBtn");
 
@@ -331,32 +312,25 @@ const heightSlider =
 const widthSlider =
   document.getElementById("widthSlider");
 
+const music =
+  document.getElementById("christmasMusic");
+
 // STATE
 
 let cameraStream = null;
-
 let mode = "idle";
 
 let treeX = 0.5;
 let treeY = 0.51;
 
 let dragging = false;
-let drawing = false;
 let activePointer = null;
 
 let lastX = 0;
 let lastY = 0;
 
-let customStar = false;
-let starStrokes = [];
-let currentStroke = null;
-
 let animationStart = 0;
-
 let soundEnabled = true;
-let audioContext = null;
-let musicTimer = null;
-let noteIndex = 0;
 
 // STATUS
 
@@ -364,7 +338,7 @@ function setStatus(message) {
   statusBox.textContent = message;
 }
 
-// CANVAS SIZE
+// CANVAS
 
 function resizeCanvas() {
 
@@ -385,10 +359,7 @@ function resizeCanvas() {
   );
 }
 
-window.addEventListener(
-  "resize",
-  resizeCanvas
-);
+window.addEventListener("resize", resizeCanvas);
 
 resizeCanvas();
 
@@ -418,16 +389,13 @@ function getTree() {
   };
 }
 
-// TREE SHAPE
+// TREE PATH
 
 function treePath(tree) {
 
   ctx.beginPath();
 
-  ctx.moveTo(
-    tree.x,
-    tree.top
-  );
+  ctx.moveTo(tree.x, tree.top);
 
   ctx.lineTo(
     tree.x + tree.w / 2,
@@ -442,7 +410,7 @@ function treePath(tree) {
   ctx.closePath();
 }
 
-// OUTLINE
+// TREE OUTLINE
 
 function drawOutline(tree) {
 
@@ -458,7 +426,7 @@ function drawOutline(tree) {
   ctx.strokeStyle = "#ffdf85";
   ctx.lineWidth = 3;
 
-  ctx.setLineDash([12, 7]);
+  ctx.setLineDash([12,7]);
 
   ctx.shadowColor = "#ffdf85";
   ctx.shadowBlur = 12;
@@ -481,35 +449,22 @@ function pointerPosition(event) {
   };
 }
 
-// SAVE DRAWING RELATIVE TO TREE
-
-function relativePoint(point) {
-
-  const tree = getTree();
-
-  return {
-    x: (point.x - tree.x) / tree.w,
-    y: (point.y - tree.top) / tree.h
-  };
-}
-
-// POINTER DOWN
+// DRAG TREE
 
 cameraArea.addEventListener(
   "pointerdown",
   function(event) {
 
-    if (mode !== "adjust" &&
-        mode !== "draw") {
+    if (mode !== "adjust") {
       return;
     }
 
-    // Sliders handle their own touches.
     if (event.target.closest("input")) {
       return;
     }
 
     activePointer = event.pointerId;
+    dragging = true;
 
     cameraArea.setPointerCapture(
       event.pointerId
@@ -519,139 +474,71 @@ cameraArea.addEventListener(
 
     lastX = point.x;
     lastY = point.y;
-
-    if (mode === "adjust") {
-
-      dragging = true;
-
-    } else if (mode === "draw") {
-
-      drawing = true;
-
-      currentStroke = [
-        relativePoint(point)
-      ];
-
-      starStrokes.push(currentStroke);
-
-      customStar = true;
-    }
   }
 );
-
-// POINTER MOVE
 
 cameraArea.addEventListener(
   "pointermove",
   function(event) {
 
-    if (event.pointerId !== activePointer) {
+    if (!dragging ||
+        event.pointerId !== activePointer) {
       return;
     }
 
     const point = pointerPosition(event);
 
-    if (mode === "adjust" && dragging) {
+    const W = cameraArea.clientWidth;
+    const H = cameraArea.clientHeight;
 
-      const W = cameraArea.clientWidth;
-      const H = cameraArea.clientHeight;
+    treeX += (point.x - lastX) / W;
+    treeY += (point.y - lastY) / H;
 
-      treeX += (point.x - lastX) / W;
-      treeY += (point.y - lastY) / H;
+    treeX = Math.max(
+      0.1,
+      Math.min(0.9, treeX)
+    );
 
-      treeX = Math.max(
-        0.1,
-        Math.min(0.9, treeX)
-      );
+    treeY = Math.max(
+      0.1,
+      Math.min(0.9, treeY)
+    );
 
-      treeY = Math.max(
-        0.1,
-        Math.min(0.9, treeY)
-      );
-
-      lastX = point.x;
-      lastY = point.y;
-
-    } else if (
-      mode === "draw" &&
-      drawing &&
-      currentStroke
-    ) {
-
-      currentStroke.push(
-        relativePoint(point)
-      );
-    }
+    lastX = point.x;
+    lastY = point.y;
   }
 );
 
-// POINTER UP
-
-function finishPointer(event) {
+function finishDrag(event) {
 
   if (event.pointerId !== activePointer) {
     return;
   }
 
   dragging = false;
-  drawing = false;
-
-  currentStroke = null;
   activePointer = null;
 }
 
 cameraArea.addEventListener(
   "pointerup",
-  finishPointer
+  finishDrag
 );
 
 cameraArea.addEventListener(
   "pointercancel",
-  finishPointer
+  finishDrag
 );
 
 // CONTROLS
 
 function updateControls() {
 
+  const adjusting = mode === "adjust";
+  const playing = mode === "playing";
+
   startBtn.classList.toggle(
     "hidden",
     mode !== "idle"
-  );
-
-  const adjusting =
-    mode === "adjust";
-
-  const drawingMode =
-    mode === "draw";
-
-  const playing =
-    mode === "playing";
-
-  heightControl.style.display =
-    adjusting ? "flex" : "none";
-
-  widthControl.style.display =
-    adjusting ? "flex" : "none";
-
-  drawBtn.classList.toggle(
-    "hidden",
-    !adjusting
-  );
-
-  clearBtn.classList.toggle(
-    "hidden",
-    !(adjusting || drawingMode)
-  );
-
-  defaultBtn.classList.toggle(
-    "hidden",
-    !(adjusting || drawingMode)
-  );
-
-  doneBtn.classList.toggle(
-    "hidden",
-    !drawingMode
   );
 
   magicBtn.classList.toggle(
@@ -673,6 +560,12 @@ function updateControls() {
     "hidden",
     !playing
   );
+
+  heightControl.style.display =
+    adjusting ? "flex" : "none";
+
+  widthControl.style.display =
+    adjusting ? "flex" : "none";
 }
 
 // CAMERA
@@ -718,7 +611,7 @@ async function startCamera() {
     updateControls();
 
     setStatus(
-      "Drag the outline and adjust its size."
+      "Fit the outline around your Christmas tree."
     );
 
   } catch (error) {
@@ -726,9 +619,11 @@ async function startCamera() {
     console.error(error);
 
     if (cameraStream) {
+
       cameraStream.getTracks().forEach(
         track => track.stop()
       );
+
       cameraStream = null;
     }
 
@@ -738,7 +633,7 @@ async function startCamera() {
 
     setStatus(
       "Camera error: " +
-      (error.message || "Check permissions.")
+      (error.message || "Check camera permissions.")
     );
 
   } finally {
@@ -752,187 +647,7 @@ startBtn.addEventListener(
   startCamera
 );
 
-// DRAW STAR
-
-drawBtn.addEventListener(
-  "click",
-  function() {
-
-    starStrokes = [];
-    customStar = true;
-
-    mode = "draw";
-
-    updateControls();
-
-    setStatus(
-      "Draw your star with your finger. Tap Finish Drawing when done."
-    );
-  }
-);
-
-// FINISH DRAWING
-
-doneBtn.addEventListener(
-  "click",
-  function() {
-
-    mode = "adjust";
-
-    updateControls();
-
-    setStatus(
-      "Your star is ready! Tap OK, Make Magic."
-    );
-  }
-);
-
-// CLEAR STAR
-
-clearBtn.addEventListener(
-  "click",
-  function() {
-
-    starStrokes = [];
-    customStar = true;
-
-    setStatus(
-      "Star cleared. Draw again or select Default Star."
-    );
-  }
-);
-
-// DEFAULT STAR
-
-defaultBtn.addEventListener(
-  "click",
-  function() {
-
-    starStrokes = [];
-    customStar = false;
-
-    mode = "adjust";
-
-    updateControls();
-
-    setStatus(
-      "Default glowing star selected."
-    );
-  }
-);
-
-// DRAW CUSTOM STAR
-
-function drawCustomStar(tree, elapsed) {
-
-  if (!starStrokes.length) {
-    return;
-  }
-
-  ctx.save();
-
-  const glow =
-    mode === "playing"
-      ? 15 + 10 * Math.sin(elapsed * 0.005)
-      : 5;
-
-  ctx.strokeStyle = "#ffe084";
-  ctx.lineWidth = 4;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-
-  ctx.shadowColor = "#ffe375";
-  ctx.shadowBlur = glow;
-
-  for (const stroke of starStrokes) {
-
-    if (!stroke.length) {
-      continue;
-    }
-
-    ctx.beginPath();
-
-    stroke.forEach((point, index) => {
-
-      const x =
-        tree.x + point.x * tree.w;
-
-      const y =
-        tree.top + point.y * tree.h;
-
-      if (index === 0) {
-        ctx.moveTo(x, y);
-      } else {
-        ctx.lineTo(x, y);
-      }
-    });
-
-    if (stroke.length === 1) {
-      const point = stroke[0];
-      ctx.arc(
-        tree.x + point.x * tree.w,
-        tree.top + point.y * tree.h,
-        1,
-        0,
-        Math.PI * 2
-      );
-    }
-
-    ctx.stroke();
-  }
-
-  ctx.restore();
-}
-
-// DEFAULT GOLDEN STAR
-
-function drawDefaultStar(tree, elapsed) {
-
-  const radius =
-    Math.max(7, tree.w * 0.035) *
-    (1 + 0.09 * Math.sin(elapsed * 0.005));
-
-  const x = tree.x;
-  const y = tree.top + tree.h * 0.16;
-
-  ctx.save();
-
-  ctx.translate(x, y);
-
-  ctx.fillStyle = "#ffe084";
-
-  ctx.shadowColor = "#ffe375";
-  ctx.shadowBlur = 25;
-
-  ctx.beginPath();
-
-  for (let i = 0; i < 10; i++) {
-
-    const angle =
-      -Math.PI / 2 + i * Math.PI / 5;
-
-    const r =
-      i % 2 === 0
-        ? radius
-        : radius * 0.43;
-
-    const px = Math.cos(angle) * r;
-    const py = Math.sin(angle) * r;
-
-    if (i === 0) {
-      ctx.moveTo(px, py);
-    } else {
-      ctx.lineTo(px, py);
-    }
-  }
-
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.restore();
-}
-
-// LIGHT BULB
+// LIGHT BULBS
 
 function drawBulb(x, y, radius, color, glow) {
 
@@ -958,7 +673,7 @@ function drawBulb(x, y, radius, color, glow) {
   ctx.restore();
 }
 
-// RANDOM FUNCTION
+// RANDOM
 
 function random(seed) {
 
@@ -969,7 +684,7 @@ function random(seed) {
   return value - Math.floor(value);
 }
 
-// CHRISTMAS LIGHTS
+// ZIGZAG LIGHTS
 
 function drawLights(tree, elapsed) {
 
@@ -1155,13 +870,71 @@ function drawSnow(tree, elapsed) {
   }
 }
 
+// DEFAULT GOLDEN STAR
+
+function drawStar(tree, elapsed) {
+
+  if (elapsed < 3200) {
+    return;
+  }
+
+  const alpha =
+    Math.min(1, (elapsed - 3200) / 1300);
+
+  const radius =
+    Math.max(7, tree.w * 0.035) *
+    (1 + 0.09 * Math.sin(elapsed * 0.005));
+
+  const x = tree.x;
+  const y = tree.top + tree.h * 0.16;
+
+  ctx.save();
+
+  ctx.globalAlpha = alpha;
+
+  ctx.translate(x, y);
+
+  ctx.fillStyle = "#ffe084";
+
+  ctx.shadowColor = "#ffe375";
+
+  ctx.shadowBlur =
+    25 + 12 * Math.sin(elapsed * 0.004);
+
+  ctx.beginPath();
+
+  for (let i = 0; i < 10; i++) {
+
+    const angle =
+      -Math.PI / 2 + i * Math.PI / 5;
+
+    const r =
+      i % 2 === 0
+        ? radius
+        : radius * 0.43;
+
+    const px = Math.cos(angle) * r;
+    const py = Math.sin(angle) * r;
+
+    if (i === 0) {
+      ctx.moveTo(px, py);
+    } else {
+      ctx.lineTo(px, py);
+    }
+  }
+
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.restore();
+}
+
 // COMPLETE MAGIC
 
 function drawMagic(tree, elapsed) {
 
   ctx.save();
 
-  // Clip the visual effects to the tree.
   treePath(tree);
   ctx.clip();
 
@@ -1171,22 +944,12 @@ function drawMagic(tree, elapsed) {
 
   drawSnow(tree, elapsed);
 
-  if (elapsed > 3200) {
-
-    if (customStar) {
-
-      drawCustomStar(tree, elapsed);
-
-    } else {
-
-      drawDefaultStar(tree, elapsed);
-    }
-  }
+  drawStar(tree, elapsed);
 
   ctx.restore();
 }
 
-// ANIMATION
+// ANIMATION LOOP
 
 function animate(timestamp) {
 
@@ -1205,14 +968,8 @@ function animate(timestamp) {
 
   const tree = getTree();
 
-  if (mode === "adjust" ||
-      mode === "draw") {
-
+  if (mode === "adjust") {
     drawOutline(tree);
-
-    if (customStar) {
-      drawCustomStar(tree, 0);
-    }
   }
 
   if (mode === "playing") {
@@ -1228,114 +985,12 @@ function animate(timestamp) {
 
 requestAnimationFrame(animate);
 
-// JINGLE BELLS
-
-const melody = [
-  ["E5",1], ["E5",1], ["E5",2],
-  ["E5",1], ["E5",1], ["E5",2],
-  ["E5",1], ["G5",1], ["C5",1],
-  ["D5",1], ["E5",4],
-  ["F5",1], ["F5",1], ["F5",1],
-  ["F5",1], ["F5",1],
-  ["E5",1], ["E5",1], ["E5",1],
-  ["E5",1],
-  ["D5",1], ["D5",1],
-  ["E5",1], ["D5",2], ["G5",2]
-];
-
-const frequencies = {
-  C5: 523.25,
-  D5: 587.33,
-  E5: 659.25,
-  F5: 698.46,
-  G5: 783.99
-};
+// MUSIC
 
 function stopMusic() {
 
-  if (musicTimer !== null) {
-
-    clearTimeout(musicTimer);
-
-    musicTimer = null;
-  }
-
-  noteIndex = 0;
-}
-
-function playTone(note, duration) {
-
-  if (!audioContext ||
-      !soundEnabled) {
-    return;
-  }
-
-  const oscillator =
-    audioContext.createOscillator();
-
-  const gain =
-    audioContext.createGain();
-
-  const now =
-    audioContext.currentTime;
-
-  oscillator.type = "triangle";
-
-  oscillator.frequency.value =
-    frequencies[note];
-
-  gain.gain.setValueAtTime(
-    0.0001,
-    now
-  );
-
-  gain.gain.exponentialRampToValueAtTime(
-    0.11,
-    now + 0.025
-  );
-
-  gain.gain.exponentialRampToValueAtTime(
-    0.0001,
-    now + duration * 0.88
-  );
-
-  oscillator.connect(gain);
-
-  gain.connect(
-    audioContext.destination
-  );
-
-  oscillator.start(now);
-
-  oscillator.stop(
-    now + duration
-  );
-}
-
-function nextNote() {
-
-  if (mode !== "playing" ||
-      !soundEnabled) {
-    return;
-  }
-
-  const item =
-    melody[noteIndex % melody.length];
-
-  noteIndex++;
-
-  const duration =
-    item[1] * 210;
-
-  playTone(
-    item[0],
-    duration / 1000 * 0.88
-  );
-
-  musicTimer = setTimeout(
-    nextNote,
-    duration
-  );
+  music.pause();
+  music.currentTime = 0;
 }
 
 async function startMusic() {
@@ -1346,38 +1001,21 @@ async function startMusic() {
 
   try {
 
-    const AudioClass =
-      window.AudioContext ||
-      window.webkitAudioContext;
+    music.currentTime = 0;
 
-    if (!AudioClass) {
-      setStatus(
-        "Animation running. Audio unavailable."
-      );
-      return;
-    }
-
-    if (!audioContext) {
-      audioContext = new AudioClass();
-    }
-
-    await audioContext.resume();
-
-    stopMusic();
-
-    nextNote();
+    await music.play();
 
   } catch (error) {
 
-    console.error(error);
+    console.error("Music error:", error);
 
     setStatus(
-      "Animation running, but audio could not start."
+      "Magic is playing, but the music file is unavailable."
     );
   }
 }
 
-// MAKE MAGIC
+// START MAGIC
 
 magicBtn.addEventListener(
   "click",
@@ -1407,6 +1045,8 @@ replayBtn.addEventListener(
     animationStart =
       performance.now();
 
+    stopMusic();
+
     startMusic();
 
     setStatus(
@@ -1415,7 +1055,7 @@ replayBtn.addEventListener(
   }
 );
 
-// ANOTHER TREE
+// DECORATE ANOTHER TREE
 
 anotherBtn.addEventListener(
   "click",
@@ -1457,19 +1097,19 @@ soundBtn.addEventListener(
   }
 );
 
-// STOP MUSIC WHEN HIDDEN
+// PAUSE MUSIC WHEN PAGE IS HIDDEN
 
 document.addEventListener(
   "visibilitychange",
   function() {
 
     if (document.hidden) {
-      stopMusic();
+      music.pause();
     }
   }
 );
 
-// CLEAN UP CAMERA
+// CLEANUP
 
 window.addEventListener(
   "pagehide",
