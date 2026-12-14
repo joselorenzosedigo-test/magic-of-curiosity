@@ -19,8 +19,19 @@ width:100%;
 height:100%;
 overflow:hidden;
 background:#061b20;
-color:white;
 font-family:Arial,sans-serif;
+color:white;
+}
+
+/* Let MindAR control the camera display */
+
+#magicCanvas{
+position:fixed;
+inset:0;
+width:100%;
+height:100%;
+pointer-events:none;
+z-index:5;
 }
 
 #ui{
@@ -41,19 +52,19 @@ background:linear-gradient(#001b20cc,transparent);
 
 h1{
 font-family:Georgia,serif;
-font-size:24px;
+font-size:23px;
 color:#ffe5a0;
 margin:5px;
 }
 
 #status{
 position:absolute;
-top:23%;
+top:24%;
 left:8%;
 width:84%;
 text-align:center;
 font-size:16px;
-text-shadow:0 2px 7px black;
+text-shadow:0 2px 8px black;
 }
 
 #start{
@@ -72,7 +83,7 @@ position:absolute;
 bottom:calc(12px + env(safe-area-inset-bottom));
 left:3%;
 width:94%;
-max-height:48dvh;
+max-height:45dvh;
 overflow-y:auto;
 background:#082b30e8;
 border:1px solid #ffe5a0;
@@ -110,13 +121,15 @@ flex-wrap:wrap;
 gap:3px;
 }
 
-#finale,#replay{
+#finale{
+display:none;
 background:#f4d477;
 color:#123332;
 }
 
-#finale{
-display:none;
+#replay{
+background:#f4d477;
+color:#123332;
 }
 
 #calibration{
@@ -144,17 +157,12 @@ right:12px;
 display:none;
 pointer-events:auto;
 }
-
-.small{
-font-size:11px;
-opacity:.85;
-}
 </style>
 </head>
 
 <body>
 
-<!-- MindAR manages the camera display -->
+<!-- Minimal MindAR scene -->
 
 <a-scene
 mindar-image="
@@ -176,14 +184,11 @@ look-controls="enabled: false">
 <a-entity
 id="target"
 mindar-image-target="targetIndex: 0">
-
-<a-entity id="lower"></a-entity>
-<a-entity id="upper"></a-entity>
-<a-entity id="star"></a-entity>
-
 </a-entity>
 
 </a-scene>
+
+<canvas id="magicCanvas"></canvas>
 
 <div id="ui">
 
@@ -193,7 +198,7 @@ mindar-image-target="targetIndex: 0">
 </div>
 
 <div id="status">
-Can you find the Curiosity Key?
+Find the yellow question mark!
 </div>
 
 <button id="start">
@@ -207,9 +212,9 @@ Discover the three magical gifts!
 </div>
 
 <div class="row">
-<button id="giftGold">🎁 Enchanted</button>
-<button id="giftSnow">❄️ Winter</button>
-<button id="giftRainbow">🌈 Rainbow</button>
+<button id="gift1">🎁 Enchanted</button>
+<button id="gift2">❄️ Winter</button>
+<button id="gift3">🌈 Rainbow</button>
 </div>
 
 <div class="row">
@@ -223,9 +228,9 @@ Discover the three magical gifts!
 </div>
 
 <div class="row">
-<button id="musicButton">🔊 Music On</button>
-<button id="calibrateButton">⚙ Calibrate</button>
-<button id="hideButton">Hide Controls</button>
+<button id="music">🔊 Music On</button>
+<button id="calibrate">⚙ Calibrate</button>
+<button id="hide">Hide Controls</button>
 </div>
 
 <div id="calibration">
@@ -263,10 +268,6 @@ Discover the three magical gifts!
 <button id="reset">Reset</button>
 </div>
 
-<p class="small">
-Calibration is saved on this device.
-</p>
-
 </div>
 </div>
 
@@ -281,29 +282,27 @@ const $=id=>document.getElementById(id);
 
 const scene=document.querySelector("a-scene");
 const target=$("target");
-const statusText=$("status");
-const panel=$("panel");
-const message=$("message");
+
+const canvas=$("magicCanvas");
+const ctx=canvas.getContext("2d");
+
+let detected=false;
+let mode="none";
+let discovered=new Set();
+
+let finaleRunning=false;
+let finaleTime=0;
+let finaleStart=0;
+let finaleFinished=false;
+
+let soundOn=true;
+let audio=null;
+let musicTimers=[];
 
 const defaults={
-lower:{
-x:0,
-y:-1.8,
-size:2,
-spacing:2.0
-},
-upper:{
-x:0,
-y:0.8,
-size:1.4,
-spacing:1.6
-},
-star:{
-x:0,
-y:2.5,
-size:0.5,
-spacing:1
-}
+lower:{x:0,y:-1.8,size:2,spacing:2},
+upper:{x:0,y:0.8,size:1.4,spacing:1.6},
+star:{x:0,y:2.5,size:.5,spacing:1}
 };
 
 const calibration=JSON.parse(
@@ -330,28 +329,21 @@ calibration[key][field]=n;
 }
 }
 }
-}catch(e){
-console.log("Using default calibration");
+}catch(e){}
+
+/* CANVAS */
+
+function resize(){
+const d=Math.min(window.devicePixelRatio||1,2);
+
+canvas.width=innerWidth*d;
+canvas.height=innerHeight*d;
+
+ctx.setTransform(d,0,0,d,0,0);
 }
 
-let detected=false;
-let soundOn=true;
-let audio=null;
-let discovered=new Set();
-let currentMode="gold";
-
-let finaleActive=false;
-let finaleElapsed=0;
-let finaleStartedAt=0;
-let finaleComplete=false;
-
-let musicTimers=[];
-let musicPosition=0;
-
-const lights={
-lower:[],
-upper:[]
-};
+window.addEventListener("resize",resize);
+resize();
 
 /* AUDIO */
 
@@ -364,15 +356,11 @@ window.webkitAudioContext;
 if(AC)audio=new AC();
 }
 
-if(audio&&soundOn){
-audio.resume();
-}
-}catch(e){
-console.log("Audio unavailable",e);
-}
+if(audio&&soundOn)audio.resume();
+}catch(e){}
 }
 
-function tone(freq,duration=.2,volume=.045){
+function tone(freq,duration=.25){
 if(!audio||!soundOn||!detected)return;
 
 const now=audio.currentTime;
@@ -384,7 +372,7 @@ osc.frequency.value=freq;
 
 gain.gain.setValueAtTime(.0001,now);
 gain.gain.exponentialRampToValueAtTime(
-volume,now+.015
+.05,now+.02
 );
 gain.gain.exponentialRampToValueAtTime(
 .0001,now+duration
@@ -397,20 +385,21 @@ osc.start(now);
 osc.stop(now+duration+.02);
 }
 
+function clearMusic(){
+musicTimers.forEach(clearTimeout);
+musicTimers=[];
+}
+
 function chime(){
 [784,988,1175].forEach((note,i)=>{
-const timer=setTimeout(()=>{
-tone(note,.32,.035);
-},i*110);
-
+const timer=setTimeout(
+()=>tone(note,.3),i*120
+);
 musicTimers.push(timer);
 });
 }
 
-/*
-Jingle Bells chorus.
-Synthesized bell-like notes, not a MIDI file.
-*/
+/* Jingle Bells chorus */
 
 const melody=[
 [659,1],[659,1],[659,2],
@@ -434,14 +423,7 @@ const melody=[
 [523,4]
 ];
 
-const beat=.22;
-
-function clearMusic(){
-musicTimers.forEach(clearTimeout);
-musicTimers=[];
-}
-
-function playJingle(startAt=0){
+function playJingle(offset=0){
 clearMusic();
 
 if(!detected||!soundOn)return;
@@ -449,261 +431,42 @@ if(!detected||!soundOn)return;
 initAudio();
 
 let position=0;
+const beat=.22;
 
 for(const [note,beats] of melody){
-
 const duration=beats*beat;
-const noteStart=position;
+const start=position;
 position+=duration;
 
-if(noteStart+duration<=startAt)continue;
+if(start+duration<=offset)continue;
 
-const delay=Math.max(
-0,(noteStart-startAt)*1000
-);
+const delay=Math.max(0,(start-offset)*1000);
 
-const timer=setTimeout(()=>{
-tone(note,Math.max(.12,duration*.85),.05);
-},delay);
-
-musicTimers.push(timer);
+musicTimers.push(setTimeout(()=>{
+tone(note,Math.max(.12,duration*.85));
+},delay));
 }
 }
 
-$("musicButton").onclick=()=>{
+$("music").onclick=()=>{
 soundOn=!soundOn;
 
-$("musicButton").textContent=
+$("music").textContent=
 soundOn?"🔊 Music On":"🔇 Music Off";
 
 if(!soundOn){
 clearMusic();
 }else{
 initAudio();
-
-if(finaleActive){
-playJingle(finaleElapsed/1000);
+if(finaleRunning){
+playJingle(finaleTime/1000);
 }
 }
 };
 
-/* LIGHT GENERATION */
-
-function makeBulb(parent,x,y,color,index){
-const bulb=document.createElement("a-sphere");
-
-bulb.setAttribute("radius","0.035");
-bulb.setAttribute(
-"position",
-`${x} ${y} 0.03`
-);
-
-bulb.setAttribute(
-"material",
-`color:${color};shader:flat;`
-);
-
-bulb.setAttribute(
-"animation__twinkle",
-`property:scale;
-from:0.85 0.85 0.85;
-to:1.5 1.5 1.5;
-dir:alternate;
-dur:${650+(index%7)*170};
-loop:true;
-easing:easeInOutSine`
-);
-
-parent.appendChild(bulb);
-return bulb;
-}
-
-function buildLights(key,colors,rows,columns){
-const parent=$(key);
-parent.innerHTML="";
-lights[key]=[];
-
-let index=0;
-
-for(let row=0;row<rows;row++){
-
-const t=row/Math.max(1,rows-1);
-
-/* Wider at the bottom, narrower at the top */
-const halfWidth=.48-.32*t;
-
-for(let col=0;col<columns;col++){
-
-const u=columns===1?
-0:col/(columns-1);
-
-const x=(u*2-1)*halfWidth;
-const y=(t-.5)*.9;
-
-const wave=Math.sin(u*Math.PI*3+row)*.025;
-
-const color=colors[index%colors.length];
-
-const bulb=makeBulb(
-parent,x,y+wave,color,index
-);
-
-lights[key].push(bulb);
-index++;
-}
-}
-}
-
-buildLights(
-"lower",
-["#ffe8a0","#ffffff","#ffd060"],
-7,11
-);
-
-buildLights(
-"upper",
-["#ff648a","#ffe66b",
-"#6bf7ff","#b58aff"],
-6,8
-);
-
-/* GOLDEN STAR */
-
-function buildStar(){
-const parent=$("star");
-parent.innerHTML="";
-
-const center=document.createElement("a-entity");
-parent.appendChild(center);
-
-/* Five-point star made from triangles */
-const points=[];
-
-for(let i=0;i<10;i++){
-const angle=-Math.PI/2+i*Math.PI/5;
-const radius=i%2===0?.38:.17;
-
-points.push({
-x:Math.cos(angle)*radius,
-y:Math.sin(angle)*radius
-});
-}
-
-for(let i=0;i<10;i++){
-
-const a=points[i];
-const b=points[(i+1)%10];
-
-const tri=document.createElement("a-triangle");
-
-tri.setAttribute("vertex-a","0 0 0");
-tri.setAttribute(
-"vertex-b",
-`${a.x} ${a.y} 0`
-);
-tri.setAttribute(
-"vertex-c",
-`${b.x} ${b.y} 0`
-);
-
-tri.setAttribute(
-"material",
-"color:#ffe680;shader:flat;side:double"
-);
-
-center.appendChild(tri);
-}
-
-/* Soft glow rings */
-for(let i=0;i<3;i++){
-
-const ring=document.createElement("a-ring");
-
-ring.setAttribute(
-"radius-inner",
-(.43+i*.09).toString()
-);
-
-ring.setAttribute(
-"radius-outer",
-(.46+i*.09).toString()
-);
-
-ring.setAttribute(
-"material",
-`color:#ffdf70;
-shader:flat;
-transparent:true;
-opacity:${.22-i*.05};
-side:double`
-);
-
-ring.setAttribute("position","0 0 -0.01");
-
-parent.appendChild(ring);
-}
-
-center.setAttribute(
-"animation__glow",
-"property:scale;from:0.92 0.92 0.92;to:1.12 1.12 1.12;dir:alternate;dur:850;loop:true"
-);
-}
-
-buildStar();
-
 /* CALIBRATION */
 
-function updateCalibration(){
-
-for(const key of Object.keys(calibration)){
-
-const c=calibration[key];
-const entity=$(key);
-
-entity.setAttribute(
-"position",
-`${c.x} ${c.y} 0`
-);
-
-entity.setAttribute(
-"scale",
-`${c.size} ${c.size} ${c.size}`
-);
-
-if(key!=="star"){
-
-const bulbs=lights[key];
-const count=bulbs.length;
-
-const columns=key==="lower"?11:8;
-const rows=Math.ceil(count/columns);
-
-bulbs.forEach((bulb,i)=>{
-
-const row=Math.floor(i/columns);
-const col=i%columns;
-
-const t=row/Math.max(1,rows-1);
-const u=columns===1?
-0:col/(columns-1);
-
-const halfWidth=(.48-.32*t)*c.spacing;
-
-const x=(u*2-1)*halfWidth;
-const y=(t-.5)*.9;
-
-const wave=Math.sin(
-u*Math.PI*3+row
-)*.025;
-
-bulb.setAttribute(
-"position",
-`${x} ${y+wave} 0.03`
-);
-});
-}
-}
-
+function updateValues(){
 const key=$("selection").value;
 const c=calibration[key];
 
@@ -713,14 +476,11 @@ Y: ${c.y.toFixed(2)} |
 Size: ${c.size.toFixed(2)} |
 Spacing: ${c.spacing.toFixed(2)}`;
 
-const starSelected=key==="star";
-
-$("closer").disabled=starSelected;
-$("spread").disabled=starSelected;
+$("closer").disabled=key==="star";
+$("spread").disabled=key==="star";
 }
 
 function adjust(field,amount){
-
 const key=$("selection").value;
 const c=calibration[key];
 
@@ -740,7 +500,7 @@ if(field==="x"||field==="y"){
 c[field]=Math.max(-10,Math.min(10,c[field]));
 }
 
-updateCalibration();
+updateValues();
 }
 
 $("up").onclick=()=>adjust("y",.1);
@@ -754,86 +514,61 @@ $("smaller").onclick=()=>adjust("size",-.1);
 $("spread").onclick=()=>adjust("spacing",.1);
 $("closer").onclick=()=>adjust("spacing",-.1);
 
-$("selection").onchange=updateCalibration;
+$("selection").onchange=updateValues;
 
 $("save").onclick=()=>{
-
 try{
 localStorage.setItem(
 "curiosityCalibration",
 JSON.stringify(calibration)
 );
 
-statusText.textContent=
-"Calibration saved on this iPhone.";
+$("status").textContent=
+"Calibration saved on this device.";
 }catch(e){
-statusText.textContent=
-"Could not save calibration.";
+$("status").textContent=
+"Unable to save calibration.";
 }
 };
 
 $("reset").onclick=()=>{
-
 for(const key of Object.keys(defaults)){
-Object.assign(
-calibration[key],
-defaults[key]
-);
+Object.assign(calibration[key],defaults[key]);
 }
-
-updateCalibration();
-statusText.textContent=
-"Default positions restored.";
+updateValues();
 };
 
-$("calibrateButton").onclick=()=>{
-
+$("calibrate").onclick=()=>{
 const box=$("calibration");
 
 const opening=box.style.display!=="block";
+
 box.style.display=opening?"block":"none";
 
-$("calibrateButton").textContent=
+$("calibrate").textContent=
 opening?"Close Calibration":"⚙ Calibrate";
 
 if(opening&&detected){
-previewAll();
+mode="preview";
 }
 };
 
-/* VISIBILITY */
-
-function showLights(lower,upper,star){
-$("lower").setAttribute("visible",lower);
-$("upper").setAttribute("visible",upper);
-$("star").setAttribute("visible",star);
-}
-
-function previewAll(){
+$("preview").onclick=()=>{
 if(!detected)return;
-
-finaleActive=false;
-finaleComplete=false;
+finaleRunning=false;
 clearMusic();
+mode="preview";
+};
 
-showLights(true,true,true);
-
-statusText.textContent=
-"Calibration preview";
-}
-
-$("preview").onclick=previewAll;
-
-/* THREE MYSTERY GIFTS */
+/* MYSTERY GIFTS */
 
 function discover(type){
-
 if(!detected)return;
 
 initAudio();
 
-currentMode=type;
 discovered.add(type);
+mode=type;
 
 const messages={
 gold:"✨ The Spark of Wonder!",
@@ -841,19 +576,7 @@ snow:"❄️ Winter Wonderland!",
 rainbow:"🌈 The Light of Discovery!"
 };
 
-message.textContent=messages[type];
-
-if(type==="gold"){
-showLights(true,false,false);
-}
-
-if(type==="snow"){
-showLights(false,true,false);
-}
-
-if(type==="rainbow"){
-showLights(true,true,false);
-}
+$("message").textContent=messages[type];
 
 chime();
 
@@ -862,35 +585,26 @@ $("finale").style.display="inline-block";
 }
 }
 
-$("giftGold").onclick=()=>discover("gold");
-$("giftSnow").onclick=()=>discover("snow");
-$("giftRainbow").onclick=()=>discover("rainbow");
+$("gift1").onclick=()=>discover("gold");
+$("gift2").onclick=()=>discover("snow");
+$("gift3").onclick=()=>discover("rainbow");
 
-/* GRAND FINALE */
+/* FINALE */
 
 function startFinale(){
-
-if(!detected){
-statusText.textContent=
-"Find the Curiosity Key first.";
-return;
-}
+if(!detected)return;
 
 initAudio();
-clearMusic();
 
-finaleActive=true;
-finaleComplete=false;
-finaleElapsed=0;
-finaleStartedAt=performance.now();
+finaleRunning=true;
+finaleFinished=false;
+finaleTime=0;
+finaleStart=performance.now();
 
-showLights(false,false,false);
+mode="finale";
 
-message.textContent=
+$("message").textContent=
 "✨ The magic is awakening...";
-
-statusText.textContent=
-"Curiosity illuminates Christmas!";
 
 playJingle(0);
 }
@@ -898,132 +612,266 @@ playJingle(0);
 $("finale").onclick=startFinale;
 $("replay").onclick=startFinale;
 
-function updateFinale(){
+/* TRACKED SCREEN POSITION */
 
-if(!finaleActive||!detected)return;
+function projectPoint(x,y,z=0){
+if(!detected)return null;
 
-const elapsed=
-finaleElapsed+
-performance.now()-finaleStartedAt;
+const camera=scene.camera;
 
-if(elapsed<2000){
-showLights(false,false,false);
-}
-else if(elapsed<4500){
-showLights(true,false,false);
-}
-else if(elapsed<7000){
-showLights(true,true,false);
-}
-else{
-showLights(true,true,true);
-}
+if(!camera)return null;
 
-if(elapsed>=10000&&!finaleComplete){
+const THREE=AFRAME.THREE;
 
-finaleComplete=true;
+const point=new THREE.Vector3(x,y,z);
 
-message.textContent=
-"🌟 CURIOSITY IS WHERE THE MAGIC BEGINS! 🌟";
+target.object3D.localToWorld(point);
+point.project(camera);
 
-statusText.textContent=
-"";
+if(!Number.isFinite(point.x)||
+!Number.isFinite(point.y)||
+point.z>1||point.z< -1)return null;
 
-chime();
+return{
+x:(point.x+1)*innerWidth/2,
+y:(1-point.y)*innerHeight/2
+};
 }
 
-if(elapsed>=10000){
-/* Keep the illuminated tree visible */
-finaleActive=false;
-finaleElapsed=10000;
+/* CHRISTMAS BULBS */
+
+function bulb(x,y,color,r,glow=12){
+ctx.save();
+
+ctx.shadowColor=color;
+ctx.shadowBlur=glow;
+ctx.fillStyle=color;
+
+ctx.beginPath();
+ctx.arc(x,y,r,0,Math.PI*2);
+ctx.fill();
+
+ctx.restore();
+}
+
+function drawLights(key,colors,rows,columns,time){
+const c=calibration[key];
+
+for(let row=0;row<rows;row++){
+const t=row/Math.max(1,rows-1);
+
+/* Wider at the bottom */
+const width=(.48-.32*t)*c.spacing;
+
+for(let col=0;col<columns;col++){
+const u=columns===1?
+0:col/(columns-1);
+
+const x=c.x+(u*2-1)*width*c.size;
+const y=c.y+((t-.5)*.9)*c.size;
+
+const p=projectPoint(x,y);
+
+if(!p)continue;
+
+const index=row*columns+col;
+
+const color=colors[index%colors.length];
+
+const pulse=.7+.3*Math.sin(
+time*.004+index*1.7
+);
+
+bulb(
+p.x,p.y,color,
+Math.max(2,4*pulse),
+14
+);
+}
 }
 }
 
-/* TRACKING */
+/* GLOWING STAR */
+
+function drawStar(time){
+const c=calibration.star;
+
+const p=projectPoint(c.x,c.y);
+
+if(!p)return;
+
+const size=55*c.size;
+const pulse=1+.12*Math.sin(time*.004);
+
+ctx.save();
+
+ctx.translate(p.x,p.y);
+ctx.scale(pulse,pulse);
+
+ctx.shadowColor="#ffdc62";
+ctx.shadowBlur=35;
+
+ctx.fillStyle="#ffe680";
+
+ctx.beginPath();
+
+for(let i=0;i<10;i++){
+const angle=-Math.PI/2+i*Math.PI/5;
+const radius=i%2===0?size:size*.43;
+
+const x=Math.cos(angle)*radius;
+const y=Math.sin(angle)*radius;
+
+if(i===0)ctx.moveTo(x,y);
+else ctx.lineTo(x,y);
+}
+
+ctx.closePath();
+ctx.fill();
+
+ctx.restore();
+}
+
+/* MAIN ANIMATION */
+
+function animate(time){
+
+ctx.clearRect(
+0,0,innerWidth,innerHeight
+);
+
+if(detected){
+
+let lower=false;
+let upper=false;
+let star=false;
+
+if(mode==="gold"){
+lower=true;
+}
+
+if(mode==="snow"){
+upper=true;
+}
+
+if(mode==="rainbow"||mode==="preview"){
+lower=true;
+upper=true;
+star=mode==="preview";
+}
+
+if(mode==="finale"){
+
+if(finaleRunning){
+finaleTime+=time-finaleStart;
+finaleStart=time;
+
+if(finaleTime>=10000){
+finaleTime=10000;
+finaleRunning=false;
+finaleFinished=true;
+
+$("message").textContent=
+"🌟 CURIOSITY IS WHERE THE MAGIC BEGINS!";
+}
+}
+
+lower=finaleTime>=2000;
+upper=finaleTime>=4500;
+star=finaleTime>=7000;
+}
+
+if(lower){
+drawLights(
+"lower",
+["#ffe8a0","#ffffff","#ffd060"],
+7,11,time
+);
+}
+
+if(upper){
+drawLights(
+"upper",
+["#ff648a","#ffe66b",
+"#6bf7ff","#b58aff"],
+6,8,time
+);
+}
+
+if(star){
+drawStar(time);
+}
+}
+
+requestAnimationFrame(animate);
+}
+
+requestAnimationFrame(animate);
+
+/* CAMERA AND TRACKING */
 
 $("start").onclick=async()=>{
-
 $("start").style.display="none";
 
-statusText.textContent="Starting camera...";
+$("status").textContent="Starting camera...";
 
 initAudio();
 
 try{
-
 await scene.systems[
 "mindar-image-system"
 ].start();
 
-statusText.textContent=
+$("status").textContent=
 "Find the yellow question mark.";
 
 }catch(error){
-
-statusText.textContent=
-"Unable to start AR. Check camera permissions.";
-
+$("status").textContent=
+"Unable to start AR.";
 console.error(error);
 }
 };
 
 scene.addEventListener("arReady",()=>{
-
-statusText.textContent=
+$("status").textContent=
 "Camera ready. Find the Curiosity Key.";
 });
 
 scene.addEventListener("arError",()=>{
-
-statusText.textContent=
+$("status").textContent=
 "AR initialization error.";
 });
 
 target.addEventListener("targetFound",()=>{
-
 detected=true;
 
-panel.style.display="block";
+$("panel").style.display="block";
 
-statusText.textContent=
+$("status").textContent=
 "✨ Curiosity Key detected!";
 
-if(finaleActive){
-
-finaleStartedAt=performance.now();
-playJingle(finaleElapsed/1000);
-
-}else if(!finaleComplete){
-
-showLights(false,false,false);
+if(finaleRunning){
+finaleStart=performance.now();
+playJingle(finaleTime/1000);
 }
-
 });
 
 target.addEventListener("targetLost",()=>{
-
-if(finaleActive){
-
-finaleElapsed+=
-performance.now()-finaleStartedAt;
-
-clearMusic();
-}
-
 detected=false;
 
-panel.style.display="none";
+clearMusic();
+
+$("panel").style.display="none";
 $("showPanel").style.display="none";
 
-statusText.textContent=
+$("status").textContent=
 "Find the Curiosity Key again.";
 });
 
 /* HIDE CONTROLS */
 
-$("hideButton").onclick=()=>{
-
-panel.style.display="none";
+$("hide").onclick=()=>{
+$("panel").style.display="none";
 
 if(detected){
 $("showPanel").style.display="block";
@@ -1031,25 +879,13 @@ $("showPanel").style.display="block";
 };
 
 $("showPanel").onclick=()=>{
-
 if(!detected)return;
 
-panel.style.display="block";
+$("panel").style.display="block";
 $("showPanel").style.display="none";
 };
 
-/* ANIMATION LOOP */
-
-function animate(){
-
-updateFinale();
-
-requestAnimationFrame(animate);
-}
-
-updateCalibration();
-showLights(false,false,false);
-animate();
+updateValues();
 
 </script>
 
