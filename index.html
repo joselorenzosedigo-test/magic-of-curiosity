@@ -681,7 +681,186 @@ $("reset").onclick = () => {
   }
 
   $("status").textContent =
-    "Final projectPoint(x, y);
+    "Final default calibration restored.";
+};
+
+$("calibrate").onclick = () => {
+  calibrationOpen = !calibrationOpen;
+
+  $("calibration").style.display =
+    calibrationOpen ? "block" : "none";
+
+  $("calibrate").textContent =
+    calibrationOpen
+      ? "Close Calibration"
+      : "⚙ Calibrate";
+
+  if (calibrationOpen) {
+    updateValues();
+
+    if (detected) {
+      mode = "preview";
+      finaleRunning = false;
+      clearMusic();
+    }
+  }
+};
+
+$("preview").onclick = () => {
+  if (!detected) return;
+
+  finaleRunning = false;
+  clearMusic();
+
+  mode = "preview";
+
+  $("message").textContent =
+    "Preview: Snow, Lights and Star";
+};
+
+/* THREE MYSTERY GIFTS */
+
+function discover(type) {
+  if (!detected) return;
+
+  initAudio();
+  clearMusic();
+
+  discovered.add(type);
+
+  mode = type;
+  finaleRunning = false;
+
+  const messages = {
+    snow: "❄️ Let It Snow!",
+    lights: "✨ Light Up Christmas!",
+    star: "🌟 Make a Wish!"
+  };
+
+  $("message").textContent =
+    messages[type];
+
+  chime();
+
+  if (discovered.size === 3) {
+    $("finale").style.display =
+      "inline-block";
+  }
+}
+
+$("giftSnow").onclick = () =>
+  discover("snow");
+
+$("giftLights").onclick = () =>
+  discover("lights");
+
+$("giftStar").onclick = () =>
+  discover("star");
+
+/* GRAND FINALE */
+
+function startFinale() {
+  if (!detected) return;
+
+  initAudio();
+  clearMusic();
+
+  finaleRunning = true;
+  finaleTime = 0;
+
+  mode = "finale";
+
+  $("message").textContent =
+    "✨ The magic is awakening...";
+
+  $("replay").style.display =
+    "inline-block";
+
+  playJingle(0);
+}
+
+$("finale").onclick = startFinale;
+$("replay").onclick = startFinale;
+
+/* TRACKED SCREEN POSITION */
+
+function projectPoint(x, y, z = 0) {
+  if (!detected || !scene.camera) {
+    return null;
+  }
+
+  const THREE = AFRAME.THREE;
+  const point = new THREE.Vector3(x, y, z);
+
+  target.object3D.localToWorld(point);
+  point.project(scene.camera);
+
+  if (
+    !Number.isFinite(point.x) ||
+    !Number.isFinite(point.y) ||
+    point.z > 1 ||
+    point.z < -1
+  ) {
+    return null;
+  }
+
+  return {
+    x: (point.x + 1) * innerWidth / 2,
+    y: (1 - point.y) * innerHeight / 2
+  };
+}
+
+/* CHRISTMAS LIGHTS */
+
+function bulb(x, y, color, radius) {
+  ctx.save();
+
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 18;
+  ctx.fillStyle = color;
+
+  ctx.beginPath();
+  ctx.arc(
+    x, y, radius,
+    0, Math.PI * 2
+  );
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function drawLights(
+  key, colors, rows, columns, time
+) {
+  const c = calibration[key];
+
+  for (let row = 0; row < rows; row++) {
+    const t =
+      row / Math.max(1, rows - 1);
+
+    const width =
+      (.48 - .32 * t) * c.spacing;
+
+    for (
+      let col = 0;
+      col < columns;
+      col++
+    ) {
+      const u = columns === 1
+        ? 0
+        : col / (columns - 1);
+
+      const x =
+        c.x +
+        (u * 2 - 1) *
+        width * c.size;
+
+      const y =
+        c.y +
+        ((t - .5) * .9) *
+        c.size;
+
+      const p = projectPoint(x, y);
 
       if (!p) continue;
 
