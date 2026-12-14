@@ -3,176 +3,163 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport"
-content="width=device-width, initial-scale=1, viewport-fit=cover">
-
+content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>The Magic of Curiosity</title>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ background:#071e20;
+ color:white;
+ font-family:Arial,sans-serif;
+ text-align:center;
 }
 
-body {
-  margin: 0;
-  background: #071e20;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
+h1{
+ color:#ffdf85;
+ font-size:24px;
+ margin:12px 0 5px;
 }
 
-h1 {
-  color: #ffdf85;
-  font-size: 24px;
-  margin: 12px 0 5px;
+.subtitle{
+ color:#d4e7e0;
+ font-size:13px;
+ margin-bottom:10px;
 }
 
-.subtitle {
-  color: #d4e7e0;
-  font-size: 13px;
-  margin-bottom: 10px;
+#cameraArea{
+ position:relative;
+ width:98%;
+ height:65dvh;
+ min-height:300px;
+ max-height:750px;
+ margin:auto;
+ overflow:hidden;
+ background:#17383a;
+ border:2px solid #638f82;
+ border-radius:14px;
+ touch-action:none;
 }
 
-#cameraArea {
-  position: relative;
-  width: 98%;
-  height: 65dvh;
-  min-height: 300px;
-  max-height: 750px;
-  margin: auto;
-  overflow: hidden;
-  background: #17383a;
-  border: 2px solid #638f82;
-  border-radius: 14px;
-  touch-action: none;
+#camera{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ display:none;
 }
 
-#camera {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: none;
+#effects{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ pointer-events:none;
 }
 
-#effects {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
+#placeholder{
+ position:absolute;
+ inset:0;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:20px;
+ color:#d4e7e0;
 }
 
-#placeholder {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  color: #d4e7e0;
+#heightControl{
+ position:absolute;
+ right:5px;
+ top:12%;
+ height:65%;
+ width:42px;
+ display:none;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ z-index:5;
+ background:rgba(5,30,30,.55);
+ border-radius:20px;
 }
 
-#heightControl {
-  position: absolute;
-  right: 5px;
-  top: 12%;
-  height: 65%;
-  width: 42px;
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  z-index: 5;
-  background: rgba(5,30,30,0.55);
-  border-radius: 20px;
+#heightSlider{
+ writing-mode:vertical-lr;
+ direction:rtl;
+ appearance:slider-vertical;
+ width:28px;
+ height:85%;
+ accent-color:#ffdf85;
 }
 
-#heightSlider {
-  writing-mode: vertical-lr;
-  direction: rtl;
-  appearance: slider-vertical;
-  width: 28px;
-  height: 85%;
-  accent-color: #ffdf85;
+#widthControl{
+ position:absolute;
+ bottom:5px;
+ left:12%;
+ width:76%;
+ height:45px;
+ display:none;
+ align-items:center;
+ justify-content:center;
+ z-index:5;
+ background:rgba(5,30,30,.55);
+ border-radius:20px;
 }
 
-#widthControl {
-  position: absolute;
-  bottom: 5px;
-  left: 12%;
-  width: 76%;
-  height: 45px;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  z-index: 5;
-  background: rgba(5,30,30,0.55);
-  border-radius: 20px;
+#widthSlider{
+ width:90%;
+ accent-color:#ffdf85;
 }
 
-#widthSlider {
-  width: 90%;
-  accent-color: #ffdf85;
+#status{
+ padding:8px;
+ min-height:28px;
+ font-size:13px;
+ color:#c7f5dc;
 }
 
-#status {
-  padding: 8px;
-  min-height: 28px;
-  font-size: 13px;
-  color: #c7f5dc;
+#controls{
+ width:98%;
+ margin:auto;
+ padding:8px;
+ background:#103438;
+ border-radius:12px;
 }
 
-#controls {
-  width: 98%;
-  margin: auto;
-  padding: 8px;
-  background: #103438;
-  border-radius: 12px;
+button{
+ background:#ffdf85;
+ color:#17302a;
+ border:none;
+ border-radius:10px;
+ padding:11px;
+ margin:4px;
+ font-size:13px;
+ font-weight:bold;
+ min-height:44px;
+ cursor:pointer;
 }
 
-button {
-  background: #ffdf85;
-  color: #17302a;
-  border: none;
-  border-radius: 10px;
-  padding: 11px;
-  margin: 4px;
-  font-size: 13px;
-  font-weight: bold;
-  min-height: 44px;
-  cursor: pointer;
+button:disabled{opacity:.5}
+
+.secondary{
+ background:#24575a;
+ color:white;
+ border:1px solid #57938a;
 }
 
-button:disabled {
-  opacity: 0.5;
+.hidden{display:none!important}
+
+.note{
+ color:#c5ded5;
+ font-size:12px;
+ line-height:1.5;
 }
 
-.secondary {
-  background: #24575a;
-  color: white;
-  border: 1px solid #57938a;
-}
-
-.hidden {
-  display: none !important;
-}
-
-.note {
-  color: #c5ded5;
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-@media(max-width:450px) {
-  #cameraArea {
-    height: 60dvh;
-  }
-
-  button {
-    font-size: 12px;
-    padding: 9px;
-  }
+@media(max-width:450px){
+ #cameraArea{height:60dvh}
+ button{font-size:12px;padding:9px}
 }
 </style>
 </head>
@@ -182,953 +169,644 @@ button:disabled {
 <h1>THE MAGIC OF CURIOSITY</h1>
 
 <div class="subtitle">
-  Every Christmas Tree Deserves a Little Magic
+Every Christmas Tree Deserves a Little Magic
 </div>
 
 <div id="cameraArea">
 
-  <video
-    id="camera"
-    autoplay
-    muted
-    playsinline>
-  </video>
+<video id="camera" autoplay muted playsinline></video>
 
-  <div id="placeholder">
-    Tap START CAMERA to begin.
-  </div>
+<div id="placeholder">
+Tap START CAMERA to begin.
+</div>
 
-  <canvas id="effects"></canvas>
+<canvas id="effects"></canvas>
 
-  <div id="heightControl">
-    <input
-      type="range"
-      id="heightSlider"
-      min="25"
-      max="95"
-      value="79"
-      aria-label="Tree height">
-  </div>
+<div id="heightControl">
+<input type="range" id="heightSlider"
+min="25" max="95" value="79"
+aria-label="Tree height">
+</div>
 
-  <div id="widthControl">
-    <input
-      type="range"
-      id="widthSlider"
-      min="20"
-      max="95"
-      value="66"
-      aria-label="Tree width">
-  </div>
+<div id="widthControl">
+<input type="range" id="widthSlider"
+min="20" max="95" value="66"
+aria-label="Tree width">
+</div>
 
 </div>
 
-<div id="status">
-  Ready to start.
-</div>
+<div id="status">Ready to start.</div>
 
 <div id="controls">
 
-  <button id="startBtn">
-    START CAMERA
-  </button>
+<button id="startBtn">START CAMERA</button>
 
-  <button id="magicBtn" class="hidden">
-    OK, MAKE MAGIC!
-  </button>
+<button id="magicBtn" class="hidden">
+OK, MAKE MAGIC!
+</button>
 
-  <button id="replayBtn" class="hidden">
-    REPLAY THE MAGIC
-  </button>
+<button id="replayBtn" class="hidden">
+REPLAY THE MAGIC
+</button>
 
-  <button id="anotherBtn" class="secondary hidden">
-    DECORATE ANOTHER TREE
-  </button>
+<button id="anotherBtn" class="secondary hidden">
+DECORATE ANOTHER TREE
+</button>
 
-  <button id="soundBtn" class="secondary hidden">
-    SOUND: ON
-  </button>
+<button id="soundBtn" class="secondary hidden">
+SOUND: ON
+</button>
 
 </div>
 
 <p class="note">
-  Drag the outline to move it.<br>
-  Adjust height on the right and width at the bottom.
+Drag the outline to move it.<br>
+Adjust height on the right and width at the bottom.
 </p>
-
-<audio
-  id="christmasMusic"
-  src="jingle-bell-rock-instrumental.mp3"
-  preload="auto"
-  loop>
-</audio>
 
 <script>
 "use strict";
 
-// ELEMENTS
+const $=id=>document.getElementById(id);
 
-const cameraArea =
-  document.getElementById("cameraArea");
+const area=$("cameraArea");
+const video=$("camera");
+const canvas=$("effects");
+const ctx=canvas.getContext("2d");
 
-const video =
-  document.getElementById("camera");
+const startBtn=$("startBtn");
+const magicBtn=$("magicBtn");
+const replayBtn=$("replayBtn");
+const anotherBtn=$("anotherBtn");
+const soundBtn=$("soundBtn");
 
-const canvas =
-  document.getElementById("effects");
+const heightSlider=$("heightSlider");
+const widthSlider=$("widthSlider");
 
-const ctx =
-  canvas.getContext("2d");
+let stream=null;
+let mode="idle";
+let treeX=.5;
+let treeY=.51;
+let dragging=false;
+let pointerId=null;
+let lastX=0,lastY=0;
+let animationStart=0;
+let soundEnabled=true;
 
-const placeholder =
-  document.getElementById("placeholder");
-
-const statusBox =
-  document.getElementById("status");
-
-const startBtn =
-  document.getElementById("startBtn");
-
-const magicBtn =
-  document.getElementById("magicBtn");
-
-const replayBtn =
-  document.getElementById("replayBtn");
-
-const anotherBtn =
-  document.getElementById("anotherBtn");
-
-const soundBtn =
-  document.getElementById("soundBtn");
-
-const heightControl =
-  document.getElementById("heightControl");
-
-const widthControl =
-  document.getElementById("widthControl");
-
-const heightSlider =
-  document.getElementById("heightSlider");
-
-const widthSlider =
-  document.getElementById("widthSlider");
-
-const music =
-  document.getElementById("christmasMusic");
-
-// STATE
-
-let cameraStream = null;
-let mode = "idle";
-
-let treeX = 0.5;
-let treeY = 0.51;
-
-let dragging = false;
-let activePointer = null;
-
-let lastX = 0;
-let lastY = 0;
-
-let animationStart = 0;
-let soundEnabled = true;
-
-// STATUS
-
-function setStatus(message) {
-  statusBox.textContent = message;
+function status(message){
+ $("status").textContent=message;
 }
 
-// CANVAS
-
-function resizeCanvas() {
-
-  const rect =
-    cameraArea.getBoundingClientRect();
-
-  const ratio =
-    Math.min(window.devicePixelRatio || 1, 2);
-
-  canvas.width =
-    Math.round(rect.width * ratio);
-
-  canvas.height =
-    Math.round(rect.height * ratio);
-
-  ctx.setTransform(
-    ratio, 0, 0, ratio, 0, 0
-  );
+function resize(){
+ const r=area.getBoundingClientRect();
+ const d=Math.min(devicePixelRatio||1,2);
+ canvas.width=Math.round(r.width*d);
+ canvas.height=Math.round(r.height*d);
+ ctx.setTransform(d,0,0,d,0,0);
 }
 
-window.addEventListener("resize", resizeCanvas);
+window.addEventListener("resize",resize);
+resize();
 
-resizeCanvas();
+function tree(){
+ const W=area.clientWidth;
+ const H=area.clientHeight;
+ const w=W*Number(widthSlider.value)/100;
+ const h=H*Number(heightSlider.value)/100;
+ const x=W*treeX;
+ const y=H*treeY;
 
-// TREE DIMENSIONS
-
-function getTree() {
-
-  const W = cameraArea.clientWidth;
-  const H = cameraArea.clientHeight;
-
-  const w =
-    W * Number(widthSlider.value) / 100;
-
-  const h =
-    H * Number(heightSlider.value) / 100;
-
-  const x = W * treeX;
-  const y = H * treeY;
-
-  return {
-    x,
-    y,
-    w,
-    h,
-    top: y - h / 2,
-    bottom: y + h / 2
-  };
+ return {
+  x,y,w,h,
+  top:y-h/2,
+  bottom:y+h/2
+ };
 }
 
-// TREE PATH
+function treePath(t){
+ ctx.beginPath();
+ ctx.moveTo(t.x,t.top);
+ ctx.lineTo(t.x+t.w/2,t.bottom);
+ ctx.lineTo(t.x-t.w/2,t.bottom);
+ ctx.closePath();
+}
 
-function treePath(tree) {
+function outline(t){
+ ctx.save();
+ treePath(t);
+ ctx.fillStyle="rgba(255,220,100,.07)";
+ ctx.fill();
+ ctx.strokeStyle="#ffdf85";
+ ctx.lineWidth=3;
+ ctx.setLineDash([12,7]);
+ ctx.shadowColor="#ffdf85";
+ ctx.shadowBlur=12;
+ ctx.stroke();
+ ctx.restore();
+}
+
+function update(){
+ const fit=mode==="adjust";
+ const play=mode==="playing";
+
+ startBtn.classList.toggle("hidden",mode!=="idle");
+ magicBtn.classList.toggle("hidden",!fit);
+ replayBtn.classList.toggle("hidden",!play);
+ anotherBtn.classList.toggle("hidden",!play);
+ soundBtn.classList.toggle("hidden",!play);
+
+ $("heightControl").style.display=fit?"flex":"none";
+ $("widthControl").style.display=fit?"flex":"none";
+}
+
+async function startCamera(){
+ startBtn.disabled=true;
+ status("Starting camera...");
+
+ try{
+  if(!navigator.mediaDevices?.getUserMedia){
+   throw Error("Camera requires HTTPS.");
+  }
+
+  stream=await navigator.mediaDevices.getUserMedia({
+   audio:false,
+   video:{facingMode:{ideal:"environment"}}
+  });
+
+  video.srcObject=stream;
+  await video.play();
+
+  video.style.display="block";
+  $("placeholder").style.display="none";
+
+  mode="adjust";
+  update();
+  status("Fit the outline around your tree.");
+
+ }catch(e){
+  if(stream){
+   stream.getTracks().forEach(t=>t.stop());
+   stream=null;
+  }
+  mode="idle";
+  update();
+  status("Camera error: "+e.message);
+ }finally{
+  startBtn.disabled=false;
+ }
+}
+
+startBtn.onclick=startCamera;
+
+function point(e){
+ const r=area.getBoundingClientRect();
+ return {x:e.clientX-r.left,y:e.clientY-r.top};
+}
+
+area.addEventListener("pointerdown",e=>{
+ if(mode!=="adjust")return;
+ if(e.target.closest("input"))return;
+
+ dragging=true;
+ pointerId=e.pointerId;
+ area.setPointerCapture(pointerId);
+
+ const p=point(e);
+ lastX=p.x;
+ lastY=p.y;
+});
+
+area.addEventListener("pointermove",e=>{
+ if(!dragging||e.pointerId!==pointerId)return;
+
+ const p=point(e);
+
+ treeX+=(p.x-lastX)/area.clientWidth;
+ treeY+=(p.y-lastY)/area.clientHeight;
+
+ treeX=Math.max(.1,Math.min(.9,treeX));
+ treeY=Math.max(.1,Math.min(.9,treeY));
+
+ lastX=p.x;
+ lastY=p.y;
+});
+
+function endDrag(e){
+ if(e.pointerId!==pointerId)return;
+ dragging=false;
+ pointerId=null;
+}
+
+area.addEventListener("pointerup",endDrag);
+area.addEventListener("pointercancel",endDrag);
+
+function random(n){
+ const v=Math.sin(n*127.1+78.233)*43758.5453;
+ return v-Math.floor(v);
+}
+
+function bulb(x,y,r,color,glow=1){
+ ctx.save();
+ ctx.shadowColor=color;
+ ctx.shadowBlur=r*4*glow;
+ ctx.fillStyle=color;
+ ctx.beginPath();
+ ctx.arc(x,y,r,0,Math.PI*2);
+ ctx.fill();
+ ctx.restore();
+}
+
+function lights(t,ms){
+ const progress=Math.min(1,ms/4500);
+ const colors=[
+  "#ff525d","#ffd95b","#64f5b1",
+  "#7abfff","#ff9eff"
+ ];
+
+ for(let row=0;row<6;row++){
+  const p=(row+1)/7;
+  const y=t.top+t.h*p;
+  const half=t.w*p*.47;
 
   ctx.beginPath();
 
-  ctx.moveTo(tree.x, tree.top);
+  for(let i=0;i<=17;i++){
+   const x=t.x-half+2*half*i/17;
+   const zig=Math.sin(i*Math.PI/2)*t.h*.018;
 
-  ctx.lineTo(
-    tree.x + tree.w / 2,
-    tree.bottom
-  );
+   if(i===0)ctx.moveTo(x,y+zig);
+   else ctx.lineTo(x,y+zig);
+  }
 
-  ctx.lineTo(
-    tree.x - tree.w / 2,
-    tree.bottom
-  );
-
-  ctx.closePath();
-}
-
-// TREE OUTLINE
-
-function drawOutline(tree) {
-
-  ctx.save();
-
-  treePath(tree);
-
-  ctx.fillStyle =
-    "rgba(255,220,100,0.07)";
-
-  ctx.fill();
-
-  ctx.strokeStyle = "#ffdf85";
-  ctx.lineWidth = 3;
-
-  ctx.setLineDash([12,7]);
-
-  ctx.shadowColor = "#ffdf85";
-  ctx.shadowBlur = 12;
-
+  ctx.strokeStyle="rgba(35,82,49,.9)";
+  ctx.lineWidth=2;
   ctx.stroke();
 
-  ctx.restore();
-}
+  for(let i=0;i<=17;i++){
+   const order=row*18+i;
+   if(progress*110<order)continue;
 
-// POINTER POSITION
+   const x=t.x-half+2*half*i/17;
+   const zig=Math.sin(i*Math.PI/2)*t.h*.018;
 
-function pointerPosition(event) {
-
-  const rect =
-    cameraArea.getBoundingClientRect();
-
-  return {
-    x: event.clientX - rect.left,
-    y: event.clientY - rect.top
-  };
-}
-
-// DRAG TREE
-
-cameraArea.addEventListener(
-  "pointerdown",
-  function(event) {
-
-    if (mode !== "adjust") {
-      return;
-    }
-
-    if (event.target.closest("input")) {
-      return;
-    }
-
-    activePointer = event.pointerId;
-    dragging = true;
-
-    cameraArea.setPointerCapture(
-      event.pointerId
-    );
-
-    const point = pointerPosition(event);
-
-    lastX = point.x;
-    lastY = point.y;
+   bulb(
+    x,y+zig,
+    Math.max(2.5,t.w*.01),
+    colors[(row+i)%colors.length],
+    .8+.5*Math.sin(ms*.006+order)
+   );
   }
-);
-
-cameraArea.addEventListener(
-  "pointermove",
-  function(event) {
-
-    if (!dragging ||
-        event.pointerId !== activePointer) {
-      return;
-    }
-
-    const point = pointerPosition(event);
-
-    const W = cameraArea.clientWidth;
-    const H = cameraArea.clientHeight;
-
-    treeX += (point.x - lastX) / W;
-    treeY += (point.y - lastY) / H;
-
-    treeX = Math.max(
-      0.1,
-      Math.min(0.9, treeX)
-    );
-
-    treeY = Math.max(
-      0.1,
-      Math.min(0.9, treeY)
-    );
-
-    lastX = point.x;
-    lastY = point.y;
-  }
-);
-
-function finishDrag(event) {
-
-  if (event.pointerId !== activePointer) {
-    return;
-  }
-
-  dragging = false;
-  activePointer = null;
+ }
 }
 
-cameraArea.addEventListener(
-  "pointerup",
-  finishDrag
-);
+function sparkles(t,ms){
+ const progress=Math.max(0,Math.min(1,(ms-2500)/4300));
 
-cameraArea.addEventListener(
-  "pointercancel",
-  finishDrag
-);
+ for(let i=0;i<180*progress;i++){
+  const py=random(i+31);
+  const span=t.w*py*.46;
+  const x=t.x+(random(i+212)-.5)*2*span;
+  const y=t.top+py*t.h;
 
-// CONTROLS
-
-function updateControls() {
-
-  const adjusting = mode === "adjust";
-  const playing = mode === "playing";
-
-  startBtn.classList.toggle(
-    "hidden",
-    mode !== "idle"
+  bulb(
+   x,y,
+   1+random(i+98)*1.7,
+   ["#fff9d6","#ffffff","#bafcff"][i%3],
+   .5+.5*Math.sin(ms*.004+i*3)
   );
-
-  magicBtn.classList.toggle(
-    "hidden",
-    !adjusting
-  );
-
-  replayBtn.classList.toggle(
-    "hidden",
-    !playing
-  );
-
-  anotherBtn.classList.toggle(
-    "hidden",
-    !playing
-  );
-
-  soundBtn.classList.toggle(
-    "hidden",
-    !playing
-  );
-
-  heightControl.style.display =
-    adjusting ? "flex" : "none";
-
-  widthControl.style.display =
-    adjusting ? "flex" : "none";
+ }
 }
 
-// CAMERA
+function snow(t,ms){
+ const progress=Math.max(0,Math.min(1,(ms-3800)/2500));
 
-async function startCamera() {
+ for(let i=0;i<90*progress;i++){
+  const speed=.000025+random(i+81)*.000045;
+  const py=(random(i+432)+ms*speed)%1;
 
-  startBtn.disabled = true;
+  const x=t.x+(random(i+534)-.5)*t.w;
+  const y=t.top+py*t.h;
 
-  setStatus("Starting camera...");
-
-  try {
-
-    if (!navigator.mediaDevices ||
-        !navigator.mediaDevices.getUserMedia) {
-
-      throw new Error(
-        "Camera requires HTTPS and a supported browser."
-      );
-    }
-
-    cameraStream =
-      await navigator.mediaDevices.getUserMedia({
-
-        audio: false,
-
-        video: {
-          facingMode: {
-            ideal: "environment"
-          }
-        }
-      });
-
-    video.srcObject = cameraStream;
-
-    await video.play();
-
-    video.style.display = "block";
-
-    placeholder.style.display = "none";
-
-    mode = "adjust";
-
-    updateControls();
-
-    setStatus(
-      "Fit the outline around your Christmas tree."
-    );
-
-  } catch (error) {
-
-    console.error(error);
-
-    if (cameraStream) {
-
-      cameraStream.getTracks().forEach(
-        track => track.stop()
-      );
-
-      cameraStream = null;
-    }
-
-    mode = "idle";
-
-    updateControls();
-
-    setStatus(
-      "Camera error: " +
-      (error.message || "Check camera permissions.")
-    );
-
-  } finally {
-
-    startBtn.disabled = false;
-  }
-}
-
-startBtn.addEventListener(
-  "click",
-  startCamera
-);
-
-// LIGHT BULBS
-
-function drawBulb(x, y, radius, color, glow) {
-
-  ctx.save();
-
-  ctx.shadowColor = color;
-  ctx.shadowBlur = radius * 4 * glow;
-
-  ctx.fillStyle = color;
-
+  ctx.fillStyle="rgba(245,255,255,.8)";
   ctx.beginPath();
-
-  ctx.arc(
-    x,
-    y,
-    radius,
-    0,
-    Math.PI * 2
-  );
-
+  ctx.arc(x,y,1+random(i+301)*1.6,0,Math.PI*2);
   ctx.fill();
-
-  ctx.restore();
+ }
 }
 
-// RANDOM
+// EXTRA-BRIGHT LARGE GOLDEN STAR
 
-function random(seed) {
+function star(t,ms){
+ if(ms<3200)return;
 
-  const value =
-    Math.sin(seed * 127.1 + 78.233) *
-    43758.5453;
+ const fade=Math.min(1,(ms-3200)/900);
 
-  return value - Math.floor(value);
+ // Larger star, scaled to fit the tree.
+ const radius=Math.min(
+  t.w*.115,
+  t.h*.12
+ )*(1+.08*Math.sin(ms*.005));
+
+ // Position near the upper portion of the tree.
+ const x=t.x;
+ const y=t.top+t.h*.23;
+
+ ctx.save();
+ ctx.translate(x,y);
+ ctx.globalAlpha=fade;
+
+ // Large soft halo
+ const halo=ctx.createRadialGradient(
+  0,0,0,
+  0,0,radius*2.2
+ );
+
+ halo.addColorStop(0,"rgba(255,255,220,.85)");
+ halo.addColorStop(.25,"rgba(255,220,70,.55)");
+ halo.addColorStop(1,"rgba(255,190,0,0)");
+
+ ctx.fillStyle=halo;
+ ctx.beginPath();
+ ctx.arc(0,0,radius*2.2,0,Math.PI*2);
+ ctx.fill();
+
+ // Golden star with strong glow
+ ctx.shadowColor="#ffd700";
+ ctx.shadowBlur=45;
+ ctx.fillStyle="#fff3a0";
+ ctx.strokeStyle="#ffbf00";
+ ctx.lineWidth=Math.max(2,radius*.09);
+
+ ctx.beginPath();
+
+ for(let i=0;i<10;i++){
+  const a=-Math.PI/2+i*Math.PI/5;
+  const r=i%2===0?radius:radius*.43;
+  const px=Math.cos(a)*r;
+  const py=Math.sin(a)*r;
+
+  if(i===0)ctx.moveTo(px,py);
+  else ctx.lineTo(px,py);
+ }
+
+ ctx.closePath();
+ ctx.fill();
+ ctx.stroke();
+
+ // White center for extra brightness
+ ctx.shadowColor="#ffffff";
+ ctx.shadowBlur=25;
+ ctx.fillStyle="#ffffff";
+ ctx.beginPath();
+ ctx.arc(0,0,radius*.17,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.restore();
 }
 
-// ZIGZAG LIGHTS
+function drawMagic(t,ms){
+ ctx.save();
+ treePath(t);
+ ctx.clip();
 
-function drawLights(tree, elapsed) {
+ lights(t,ms);
+ sparkles(t,ms);
+ snow(t,ms);
+ star(t,ms);
 
-  const progress =
-    Math.min(1, elapsed / 4500);
-
-  const colors = [
-    "#ff525d",
-    "#ffd95b",
-    "#64f5b1",
-    "#7abfff",
-    "#ff9eff"
-  ];
-
-  for (let row = 0; row < 6; row++) {
-
-    const p = (row + 1) / 7;
-
-    const y =
-      tree.top + tree.h * p;
-
-    const half =
-      tree.w * p * 0.47;
-
-    ctx.beginPath();
-
-    for (let i = 0; i <= 17; i++) {
-
-      const x =
-        tree.x - half +
-        2 * half * i / 17;
-
-      const zigzag =
-        Math.sin(i * Math.PI / 2) *
-        tree.h * 0.018;
-
-      if (i === 0) {
-        ctx.moveTo(x, y + zigzag);
-      } else {
-        ctx.lineTo(x, y + zigzag);
-      }
-    }
-
-    ctx.strokeStyle =
-      "rgba(35,82,49,0.9)";
-
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    for (let i = 0; i <= 17; i++) {
-
-      const order =
-        row * 18 + i;
-
-      if (progress * 110 < order) {
-        continue;
-      }
-
-      const x =
-        tree.x - half +
-        2 * half * i / 17;
-
-      const zigzag =
-        Math.sin(i * Math.PI / 2) *
-        tree.h * 0.018;
-
-      const glow =
-        0.8 +
-        0.5 * Math.sin(
-          elapsed * 0.006 + order
-        );
-
-      drawBulb(
-        x,
-        y + zigzag,
-        Math.max(2.5, tree.w * 0.01),
-        colors[(row + i) % colors.length],
-        glow
-      );
-    }
-  }
+ ctx.restore();
 }
 
-// SPARKLES
+function animate(time){
+ ctx.clearRect(
+  0,0,
+  area.clientWidth,
+  area.clientHeight
+ );
 
-function drawSparkles(tree, elapsed) {
+ const t=tree();
 
-  const progress = Math.max(
-    0,
-    Math.min(
-      1,
-      (elapsed - 2500) / 4300
-    )
-  );
+ if(mode==="adjust")outline(t);
 
-  const count =
-    Math.floor(180 * progress);
+ if(mode==="playing"){
+  drawMagic(t,time-animationStart);
+ }
 
-  for (let i = 0; i < count; i++) {
-
-    const py = random(i + 31);
-
-    const span =
-      tree.w * py * 0.46;
-
-    const x =
-      tree.x +
-      (random(i + 212) - 0.5) *
-      2 * span;
-
-    const y =
-      tree.top + py * tree.h;
-
-    const flicker =
-      0.45 +
-      0.55 * Math.sin(
-        elapsed * 0.004 + i * 3
-      );
-
-    const colors = [
-      "#fff9d6",
-      "#ffffff",
-      "#bafcff"
-    ];
-
-    drawBulb(
-      x,
-      y,
-      1 + random(i + 98) * 1.7,
-      colors[i % 3],
-      flicker
-    );
-  }
-}
-
-// SNOW
-
-function drawSnow(tree, elapsed) {
-
-  const progress = Math.max(
-    0,
-    Math.min(
-      1,
-      (elapsed - 3800) / 2500
-    )
-  );
-
-  const count =
-    Math.floor(90 * progress);
-
-  for (let i = 0; i < count; i++) {
-
-    const speed =
-      0.000025 +
-      random(i + 81) * 0.000045;
-
-    const py =
-      (random(i + 432) +
-      elapsed * speed) % 1;
-
-    const x =
-      tree.x +
-      (random(i + 534) - 0.5) *
-      tree.w;
-
-    const y =
-      tree.top + py * tree.h;
-
-    ctx.fillStyle =
-      "rgba(245,255,255,0.8)";
-
-    ctx.beginPath();
-
-    ctx.arc(
-      x,
-      y,
-      1 + random(i + 301) * 1.6,
-      0,
-      Math.PI * 2
-    );
-
-    ctx.fill();
-  }
-}
-
-// DEFAULT GOLDEN STAR
-
-function drawStar(tree, elapsed) {
-
-  if (elapsed < 3200) {
-    return;
-  }
-
-  const alpha =
-    Math.min(1, (elapsed - 3200) / 1300);
-
-  const radius =
-    Math.max(7, tree.w * 0.035) *
-    (1 + 0.09 * Math.sin(elapsed * 0.005));
-
-  const x = tree.x;
-  const y = tree.top + tree.h * 0.16;
-
-  ctx.save();
-
-  ctx.globalAlpha = alpha;
-
-  ctx.translate(x, y);
-
-  ctx.fillStyle = "#ffe084";
-
-  ctx.shadowColor = "#ffe375";
-
-  ctx.shadowBlur =
-    25 + 12 * Math.sin(elapsed * 0.004);
-
-  ctx.beginPath();
-
-  for (let i = 0; i < 10; i++) {
-
-    const angle =
-      -Math.PI / 2 + i * Math.PI / 5;
-
-    const r =
-      i % 2 === 0
-        ? radius
-        : radius * 0.43;
-
-    const px = Math.cos(angle) * r;
-    const py = Math.sin(angle) * r;
-
-    if (i === 0) {
-      ctx.moveTo(px, py);
-    } else {
-      ctx.lineTo(px, py);
-    }
-  }
-
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.restore();
-}
-
-// COMPLETE MAGIC
-
-function drawMagic(tree, elapsed) {
-
-  ctx.save();
-
-  treePath(tree);
-  ctx.clip();
-
-  drawLights(tree, elapsed);
-
-  drawSparkles(tree, elapsed);
-
-  drawSnow(tree, elapsed);
-
-  drawStar(tree, elapsed);
-
-  ctx.restore();
-}
-
-// ANIMATION LOOP
-
-function animate(timestamp) {
-
-  const width =
-    cameraArea.clientWidth;
-
-  const height =
-    cameraArea.clientHeight;
-
-  ctx.clearRect(
-    0,
-    0,
-    width,
-    height
-  );
-
-  const tree = getTree();
-
-  if (mode === "adjust") {
-    drawOutline(tree);
-  }
-
-  if (mode === "playing") {
-
-    drawMagic(
-      tree,
-      timestamp - animationStart
-    );
-  }
-
-  requestAnimationFrame(animate);
+ requestAnimationFrame(animate);
 }
 
 requestAnimationFrame(animate);
 
-// MUSIC
+// ORIGINAL CHRISTMAS ROCK-STYLE INSTRUMENTAL
+// No external audio file required.
 
-function stopMusic() {
+let audio=null;
+let musicTimer=null;
+let musicStep=0;
+let nextBeatTime=0;
 
-  music.pause();
-  music.currentTime = 0;
+const BPM=132;
+const beat=60/BPM;
+const stepLength=beat/2;
+
+const bassNotes=[
+  130.81,130.81,196,196,
+  174.61,174.61,196,196,
+  130.81,130.81,196,196,
+  174.61,196,130.81,196
+];
+
+const bellNotes=[
+  659.25,0,783.99,659.25,
+  587.33,0,523.25,0,
+  659.25,0,783.99,880,
+  783.99,659.25,587.33,523.25
+];
+
+function synth(freq,time,duration,type,volume){
+ if(!audio||!freq)return;
+
+ const osc=audio.createOscillator();
+ const gain=audio.createGain();
+
+ osc.type=type;
+ osc.frequency.setValueAtTime(freq,time);
+
+ gain.gain.setValueAtTime(.0001,time);
+ gain.gain.exponentialRampToValueAtTime(
+  volume,time+.015
+ );
+ gain.gain.exponentialRampToValueAtTime(
+  .0001,time+duration
+ );
+
+ osc.connect(gain);
+ gain.connect(audio.destination);
+
+ osc.start(time);
+ osc.stop(time+duration+.02);
 }
 
-async function startMusic() {
+function drum(time,kind){
+ if(!audio)return;
 
-  if (!soundEnabled) {
-    return;
-  }
+ const osc=audio.createOscillator();
+ const gain=audio.createGain();
 
-  try {
+ osc.type=kind==="kick"?"sine":"triangle";
 
-    music.currentTime = 0;
+ const f=kind==="kick"?135:190;
 
-    await music.play();
+ osc.frequency.setValueAtTime(f,time);
+ osc.frequency.exponentialRampToValueAtTime(
+  kind==="kick"?48:90,time+.12
+ );
 
-  } catch (error) {
+ gain.gain.setValueAtTime(.18,time);
+ gain.gain.exponentialRampToValueAtTime(
+  .0001,time+.16
+ );
 
-    console.error("Music error:", error);
+ osc.connect(gain);
+ gain.connect(audio.destination);
 
-    setStatus(
-      "Magic is playing, but the music file is unavailable."
-    );
-  }
+ osc.start(time);
+ osc.stop(time+.18);
 }
 
-// START MAGIC
+function scheduleStep(i,time){
+ const index=i%16;
 
-magicBtn.addEventListener(
-  "click",
-  function() {
+ // Walking bass
+ synth(
+  bassNotes[index],
+  time,
+  stepLength*.8,
+  "triangle",
+  .075
+ );
 
-    mode = "playing";
+ // Drums
+ if(i%4===0)drum(time,"kick");
+ if(i%4===2)drum(time,"snare");
 
-    animationStart =
-      performance.now();
+ // Bright bells
+ if(bellNotes[index]){
+  synth(
+   bellNotes[index],
+   time,
+   stepLength*.85,
+   "sine",
+   .055
+  );
+ }
 
-    updateControls();
+ // Rhythmic chord-like accompaniment
+ if(i%2===1){
+  const root=index<8?261.63:349.23;
 
-    setStatus(
-      "Christmas Magic is playing!"
-    );
+  synth(root,time,.12,"triangle",.025);
+  synth(root*1.25,time,.12,"triangle",.02);
+  synth(root*1.5,time,.12,"triangle",.02);
+ }
+}
 
-    startMusic();
+function stopMusic(){
+ if(musicTimer!==null){
+  clearInterval(musicTimer);
+  musicTimer=null;
+ }
+}
+
+function scheduler(){
+ if(!audio||!soundEnabled||mode!=="playing")return;
+
+ while(nextBeatTime<audio.currentTime+.15){
+  scheduleStep(musicStep,nextBeatTime);
+  musicStep++;
+  nextBeatTime+=stepLength;
+ }
+}
+
+async function startMusic(){
+ if(!soundEnabled)return;
+
+ try{
+  const AudioClass=
+   window.AudioContext||window.webkitAudioContext;
+
+  if(!AudioClass){
+   status("Audio is not supported on this browser.");
+   return;
   }
-);
 
-// REPLAY
+  if(!audio)audio=new AudioClass();
 
-replayBtn.addEventListener(
-  "click",
-  function() {
+  await audio.resume();
 
-    animationStart =
-      performance.now();
+  stopMusic();
 
-    stopMusic();
+  musicStep=0;
+  nextBeatTime=audio.currentTime+.05;
 
-    startMusic();
+  scheduler();
+  musicTimer=setInterval(scheduler,40);
 
-    setStatus(
-      "Replaying Christmas Magic!"
-    );
-  }
-);
+ }catch(e){
+  console.error(e);
+  status("Magic is playing, but sound could not start.");
+ }
+}
 
-// DECORATE ANOTHER TREE
+magicBtn.onclick=()=>{
+ mode="playing";
+ animationStart=performance.now();
+ update();
+ status("Christmas Magic is playing!");
+ startMusic();
+};
 
-anotherBtn.addEventListener(
-  "click",
-  function() {
+replayBtn.onclick=()=>{
+ animationStart=performance.now();
+ stopMusic();
+ startMusic();
+ status("Replaying Christmas Magic!");
+};
 
-    stopMusic();
+anotherBtn.onclick=()=>{
+ stopMusic();
+ mode="adjust";
+ update();
+ status("Position the outline for another tree.");
+};
 
-    mode = "adjust";
+soundBtn.onclick=()=>{
+ soundEnabled=!soundEnabled;
 
-    updateControls();
+ soundBtn.textContent=
+  soundEnabled?"SOUND: ON":"SOUND: OFF";
 
-    setStatus(
-      "Position the outline for another tree."
-    );
-  }
-);
+ if(soundEnabled)startMusic();
+ else stopMusic();
+};
 
-// SOUND
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden)stopMusic();
+});
 
-soundBtn.addEventListener(
-  "click",
-  function() {
+window.addEventListener("pagehide",()=>{
+ stopMusic();
 
-    soundEnabled = !soundEnabled;
+ if(audio)audio.close();
 
-    soundBtn.textContent =
-      soundEnabled
-        ? "SOUND: ON"
-        : "SOUND: OFF";
+ if(stream){
+  stream.getTracks().forEach(t=>t.stop());
+ }
+});
 
-    if (!soundEnabled) {
-
-      stopMusic();
-
-    } else if (mode === "playing") {
-
-      startMusic();
-    }
-  }
-);
-
-// PAUSE MUSIC WHEN PAGE IS HIDDEN
-
-document.addEventListener(
-  "visibilitychange",
-  function() {
-
-    if (document.hidden) {
-      music.pause();
-    }
-  }
-);
-
-// CLEANUP
-
-window.addEventListener(
-  "pagehide",
-  function() {
-
-    stopMusic();
-
-    if (cameraStream) {
-
-      cameraStream.getTracks().forEach(
-        track => track.stop()
-      );
-    }
-  }
-);
-
-updateControls();
+update();
 
 </script>
-
 </body>
 </html>
